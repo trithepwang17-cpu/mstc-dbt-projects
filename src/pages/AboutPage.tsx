@@ -7,8 +7,6 @@ import {
   Compass,
   GraduationCap,
   Layers,
-  MapPin,
-  Phone,
   ShieldCheck,
   Target,
   UserCheck,
@@ -18,9 +16,9 @@ import { DbtLogo, MstcLogo } from '../components/BrandLogos';
 
 export const AboutPage: React.FC = () => {
   const creators = [
-    { no: 1, name: 'นาย พงษ์', authorId: 'author-1', role: 'สถาปัตยกรรมระบบ & พัฒนาเว็บแอปพลิเคชัน' },
+    { no: 1, name: 'นาย ซานซาน', authorId: 'author-3', role: 'ออกแบบ UI/UX & สื่อดิจิทัล Responsive' },
     { no: 2, name: 'นาย ตรีเทพ วังสิงห์', authorId: 'author-2', role: 'ระบบจัดการข้อมูล & การทดสอบระบบ' },
-    { no: 3, name: 'นาย ซานซาน', authorId: 'author-3', role: 'ออกแบบ UI/UX & สื่อดิจิทัล Responsive' },
+    { no: 3, name: 'นาย พงษ์', authorId: 'author-1', role: 'สถาปัตยกรรมระบบ & พัฒนาเว็บแอปพลิเคชัน' },
   ];
 
   const userGroups = [
@@ -144,20 +142,15 @@ export const AboutPage: React.FC = () => {
 
       {/* Website Creators */}
       <section className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-2xs space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-blue-700">
-              <Code2 className="h-4 w-4" />
-              Project Development Team
-            </span>
-            <h2 className="text-2xl font-extrabold text-slate-900 mt-1">คณะผู้จัดทำโครงงานเว็บไซต์</h2>
-            <p className="text-sm text-slate-600 mt-1">
-              นักเรียนระดับชั้น <strong>ปวช.3/1 สาขาเทคโนโลยีธุรกิจดิจิทัล วิทยาลัยเทคนิคแม่สอด</strong>
-            </p>
-          </div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 border border-blue-200 px-3.5 py-1.5 text-xs font-bold text-blue-800 self-start">
-            ปวช.3/1 · DBT MSTC
+        <div>
+          <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-blue-700">
+            <Code2 className="h-4 w-4" />
+            Project Development Team
           </span>
+          <h2 className="text-2xl font-extrabold text-slate-900 mt-1">คณะผู้จัดทำโครงงานเว็บไซต์</h2>
+          <p className="text-sm text-slate-600 mt-1">
+            นักเรียนระดับชั้น <strong>ปวช.3/1 สาขาเทคโนโลยีธุรกิจดิจิทัล วิทยาลัยเทคนิคแม่สอด</strong>
+          </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
@@ -181,17 +174,6 @@ export const AboutPage: React.FC = () => {
               <p className="mt-3 text-xs sm:text-sm text-slate-600">{c.role}</p>
             </Link>
           ))}
-        </div>
-
-        <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs sm:text-sm text-slate-600">
-          <div className="flex items-start gap-2">
-            <MapPin className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
-            <span>วิทยาลัยเทคนิคแม่สอด: หมู่ที่ 10 ถนนสายแม่สอด-แม่ปะใต้ ตำบลแม่ปะ อำเภอแม่สอด จังหวัดตาก 63110</span>
-          </div>
-          <div className="flex items-center gap-2 shrink-0 font-semibold text-slate-800">
-            <Phone className="h-4 w-4 text-teal-600" />
-            <span>055-532-644</span>
-          </div>
         </div>
       </section>
     </div>

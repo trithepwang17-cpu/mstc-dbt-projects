@@ -425,7 +425,7 @@ export const PublicLayout: React.FC = () => {
 
           <div className="mt-10 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
             <p>© {new Date().getFullYear()} สาขาเทคโนโลยีธุรกิจดิจิทัล วิทยาลัยเทคนิคแม่สอด · Digital Business Technology</p>
-            <p>พัฒนาโดย นักเรียนระดับชั้น ปวช.3/1 (นาย พงษ์, นาย ตรีเทพ วังสิงห์, นาย ซานซาน)</p>
+            <p>สร้างโดย นักเรียนระดับชั้น ปวช.3/1 (นาย ซานซาน, นาย ตรีเทพ วังสิงห์, นาย พงษ์)</p>
           </div>
         </div>
       </footer>
