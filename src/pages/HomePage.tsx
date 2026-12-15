@@ -68,28 +68,28 @@ export const HomePage: React.FC = () => {
       sub: `${publishedProjects.length} โครงงานเผยแพร่`,
       to: '/projects',
       icon: FolderKanban,
-      color: 'bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100/70',
+      color: 'bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100/70 dark:bg-blue-950/50 dark:text-sky-300 dark:border-blue-800/70 dark:hover:bg-blue-900/50',
     },
     {
       label: 'ระดับ ปวช.',
       sub: 'โครงงานประกาศนียบัตรวิชาชีพ',
       to: '/projects?level=' + encodeURIComponent('ปวช.'),
       icon: BookOpen,
-      color: 'bg-teal-50 text-teal-700 border-teal-200 hover:bg-teal-100/70',
+      color: 'bg-teal-50 text-teal-700 border-teal-200 hover:bg-teal-100/70 dark:bg-teal-950/50 dark:text-teal-300 dark:border-teal-800/70 dark:hover:bg-teal-900/50',
     },
     {
       label: 'ระดับ ปวส.',
       sub: 'นวัตกรรมและโครงงานวิชาชีพชั้นสูง',
       to: '/projects?level=' + encodeURIComponent('ปวส.'),
       icon: GraduationCap,
-      color: 'bg-indigo-50 text-indigo-700 border-indigo-200 hover:bg-indigo-100/70',
+      color: 'bg-indigo-50 text-indigo-700 border-indigo-200 hover:bg-indigo-100/70 dark:bg-indigo-950/50 dark:text-indigo-300 dark:border-indigo-800/70 dark:hover:bg-indigo-900/50',
     },
     {
       label: 'สิ่งประดิษฐ์ & นวัตกรรม',
       sub: 'ผลงานสร้างสรรค์และ IoT',
       to: '/projects?type=' + encodeURIComponent('สิ่งประดิษฐ์'),
       icon: Cpu,
-      color: 'bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100/70',
+      color: 'bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100/70 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800/70 dark:hover:bg-amber-900/50',
     },
   ];
 
@@ -104,7 +104,7 @@ export const HomePage: React.FC = () => {
               'radial-gradient(circle at 20% 20%, #38bdf8 0%, transparent 40%), radial-gradient(circle at 80% 70%, #2dd4bf 0%, transparent 42%)',
           }}
         />
-        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
+        <div className="relative w-full px-4 sm:px-6 lg:px-10 xl:px-14 py-14 sm:py-20">
           <div className="max-w-3xl">
             <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 backdrop-blur-xs px-3.5 py-1 text-xs sm:text-sm font-medium text-sky-200 mb-5">
               <Award className="h-4 w-4 text-amber-300" />
@@ -121,15 +121,19 @@ export const HomePage: React.FC = () => {
 
             {/* Primary Search Box */}
             <form onSubmit={handleSearch} className="mt-7">
-              <div className="flex flex-col sm:flex-row gap-2.5 rounded-2xl bg-white p-2 shadow-2xl border border-white/20">
+              <div className="flex flex-col sm:flex-row gap-2.5 rounded-2xl bg-white dark:bg-slate-900 p-2 shadow-2xl border border-white/20 dark:border-slate-700">
                 <div className="relative flex-1">
-                  <Search className="h-5 w-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <Search className="h-5 w-5 text-slate-400 dark:text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <span
+                    aria-hidden="true"
+                    className="absolute left-11 top-1/2 -translate-y-1/2 h-6 w-px bg-slate-300 dark:bg-slate-600 pointer-events-none"
+                  />
                   <input
                     type="search"
                     value={heroQuery}
                     onChange={(e) => setHeroQuery(e.target.value)}
                     placeholder="ค้นหาชื่อโครงงาน รหัส (เช่น DBT-2568) ผู้จัดทำ หรือเทคโนโลยี..."
-                    className="w-full rounded-xl pl-11 pr-4 py-3 text-sm sm:text-base text-slate-900 placeholder:text-slate-400 focus:outline-hidden"
+                    className="w-full rounded-xl bg-transparent pl-14 pr-4 py-3 text-sm sm:text-base text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-hidden"
                   />
                 </div>
                 <button
@@ -175,7 +179,7 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* Quick Shortcut Bar (4 buttons) */}
-      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 -mt-6 relative z-10">
+      <section className="w-full px-4 sm:px-6 lg:px-10 xl:px-14 -mt-6 relative z-10">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
           {quickShortcuts.map((item) => {
             const Icon = item.icon;
@@ -183,14 +187,14 @@ export const HomePage: React.FC = () => {
               <Link
                 key={item.label}
                 to={item.to}
-                className={`flex items-center gap-3.5 rounded-2xl border p-4 shadow-sm bg-white transition-all hover:-translate-y-0.5 hover:shadow-md ${item.color}`}
+                className={`flex items-center gap-3.5 rounded-2xl border p-4 shadow-sm bg-white dark:bg-slate-900 transition-all hover:-translate-y-0.5 hover:shadow-md ${item.color}`}
               >
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/90 shadow-2xs">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/90 dark:bg-slate-800/90 shadow-2xs">
                   <Icon className="h-5 w-5" />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-sm font-bold text-slate-900 truncate">{item.label}</p>
-                  <p className="text-xs text-slate-600 truncate">{item.sub}</p>
+                  <p className="text-sm font-bold text-slate-900 dark:text-white truncate">{item.label}</p>
+                  <p className="text-xs text-slate-600 dark:text-slate-300 truncate">{item.sub}</p>
                 </div>
               </Link>
             );
@@ -199,21 +203,21 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* Featured Projects Horizontal Scroll Row */}
-      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <section className="w-full px-4 sm:px-6 lg:px-10 xl:px-14">
         <div className="flex items-end justify-between gap-4 mb-5">
           <div>
-            <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-600 mb-1">
+            <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 mb-1">
               <Sparkles className="h-4 w-4" />
               Featured Innovations
             </div>
-            <h2 className="text-2xl font-extrabold text-slate-900">ผลงานแนะนำ</h2>
+            <h2 className="text-2xl font-extrabold text-slate-900 dark:text-white">ผลงานแนะนำ</h2>
           </div>
 
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => scrollStrip('left')}
-              className="hidden sm:inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
+              className="hidden sm:inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors cursor-pointer"
               aria-label="เลื่อนซ้าย"
             >
               <ChevronLeft className="h-4 w-4" />
@@ -221,14 +225,14 @@ export const HomePage: React.FC = () => {
             <button
               type="button"
               onClick={() => scrollStrip('right')}
-              className="hidden sm:inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
+              className="hidden sm:inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors cursor-pointer"
               aria-label="เลื่อนขวา"
             >
               <ChevronRight className="h-4 w-4" />
             </button>
             <Link
               to="/projects?sort=popular"
-              className="inline-flex items-center gap-1 text-sm font-semibold text-blue-700 hover:text-blue-800 ml-2"
+              className="inline-flex items-center gap-1 text-sm font-semibold text-blue-700 dark:text-sky-400 hover:text-blue-800 dark:hover:text-sky-300 ml-2"
             >
               ดูทั้งหมด
               <ArrowRight className="h-4 w-4" />
@@ -249,32 +253,32 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* Categories Grid */}
-      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <section className="w-full px-4 sm:px-6 lg:px-10 xl:px-14">
         <div className="flex items-end justify-between gap-4 mb-5">
           <div>
-            <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-teal-600 mb-1">
+            <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-teal-600 dark:text-teal-400 mb-1">
               <Layers className="h-4 w-4" />
               Project Categories
             </div>
-            <h2 className="text-2xl font-extrabold text-slate-900">หมวดหมู่ผลงาน</h2>
+            <h2 className="text-2xl font-extrabold text-slate-900 dark:text-white">หมวดหมู่ผลงาน</h2>
           </div>
           <Link
             to="/projects?view=categories"
-            className="inline-flex items-center gap-1 text-sm font-semibold text-blue-700 hover:text-blue-800"
+            className="inline-flex items-center gap-1 text-sm font-semibold text-blue-700 dark:text-sky-400 hover:text-blue-800 dark:hover:text-sky-300"
           >
             สำรวจทุกหมวดหมู่
             <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
           {[...categories]
             .sort((a, b) => a.order - b.order)
             .map((cat) => (
               <Link
                 key={cat.id}
                 to={`/projects?category=${cat.id}`}
-                className="group flex items-start gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs hover:shadow-md hover:border-blue-300 transition-all"
+                className="group flex items-start gap-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-2xs hover:shadow-md hover:border-blue-300 dark:hover:border-sky-600 transition-all"
               >
                 <div
                   className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-white shadow-xs"
@@ -284,14 +288,14 @@ export const HomePage: React.FC = () => {
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-2">
-                    <h3 className="text-base font-bold text-slate-900 group-hover:text-blue-700 transition-colors truncate">
+                    <h3 className="text-base font-bold text-slate-900 dark:text-white group-hover:text-blue-700 dark:group-hover:text-sky-400 transition-colors truncate">
                       {cat.name}
                     </h3>
-                    <span className="shrink-0 rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-bold text-slate-700">
+                    <span className="shrink-0 rounded-full bg-slate-100 dark:bg-slate-800 px-2.5 py-0.5 text-xs font-bold text-slate-700 dark:text-slate-300">
                       {categoryCounts[cat.id] ?? 0}
                     </span>
                   </div>
-                  <p className="mt-1 text-xs sm:text-sm text-slate-600 line-clamp-2 leading-relaxed">
+                  <p className="mt-1 text-xs sm:text-sm text-slate-600 dark:text-slate-400 line-clamp-2 leading-relaxed">
                     {cat.description}
                   </p>
                 </div>
@@ -301,25 +305,25 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* Latest Projects Grid */}
-      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <section className="w-full px-4 sm:px-6 lg:px-10 xl:px-14">
         <div className="flex items-end justify-between gap-4 mb-5">
           <div>
-            <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-blue-700 mb-1">
+            <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-blue-700 dark:text-sky-400 mb-1">
               <Users className="h-4 w-4" />
               Recent Publications
             </div>
-            <h2 className="text-2xl font-extrabold text-slate-900">ผลงานล่าสุด</h2>
+            <h2 className="text-2xl font-extrabold text-slate-900 dark:text-white">ผลงานล่าสุด</h2>
           </div>
           <Link
             to="/projects"
-            className="inline-flex items-center gap-1 text-sm font-semibold text-blue-700 hover:text-blue-800"
+            className="inline-flex items-center gap-1 text-sm font-semibold text-blue-700 dark:text-sky-400 hover:text-blue-800 dark:hover:text-sky-300"
           >
             เข้าสู่คลังผลงานทั้งหมด
             <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-6">
           {latestProjects.map((project) => (
             <ProjectCard key={project.id} project={project} />
           ))}

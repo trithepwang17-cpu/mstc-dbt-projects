@@ -28,7 +28,7 @@ export const QuickViewModal: React.FC = () => {
         role="dialog"
         aria-modal="true"
         aria-label={quickViewProject.title}
-        className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white shadow-2xl border border-slate-200"
+        className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white dark:bg-slate-900 shadow-2xl border border-slate-200 dark:border-slate-700"
         onClick={(e) => e.stopPropagation()}
       >
         <button
@@ -50,44 +50,44 @@ export const QuickViewModal: React.FC = () => {
 
         <div className="p-6 space-y-4">
           <div className="flex flex-wrap items-center gap-2 text-xs">
-            <span className="rounded-full bg-blue-50 text-blue-700 border border-blue-200 px-2.5 py-0.5 font-semibold">
+            <span className="rounded-full bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-sky-300 border border-blue-200 dark:border-blue-800 px-2.5 py-0.5 font-semibold">
               {quickViewProject.projectCode}
             </span>
-            <span className="rounded-full bg-teal-50 text-teal-700 border border-teal-200 px-2.5 py-0.5 font-semibold">
+            <span className="rounded-full bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300 border border-teal-200 dark:border-teal-800 px-2.5 py-0.5 font-semibold">
               {quickViewProject.type}
             </span>
             {category && (
-              <span className="rounded-full bg-slate-100 text-slate-700 px-2.5 py-0.5 font-medium">
+              <span className="rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 px-2.5 py-0.5 font-medium">
                 {category.name}
               </span>
             )}
-            <span className="inline-flex items-center gap-1 text-slate-500 ml-auto">
+            <span className="inline-flex items-center gap-1 text-slate-500 dark:text-slate-400 ml-auto">
               <GraduationCap className="h-3.5 w-3.5" />
               {quickViewProject.level} · ปีการศึกษา {quickViewProject.academicYear}
             </span>
           </div>
 
           <div>
-            <h3 className="text-xl font-bold text-slate-900 leading-snug">{quickViewProject.title}</h3>
-            <p className="mt-1 text-sm text-slate-600">{quickViewProject.subtitle}</p>
+            <h3 className="text-xl font-bold text-slate-900 dark:text-white leading-snug">{quickViewProject.title}</h3>
+            <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{quickViewProject.subtitle}</p>
           </div>
 
-          <div className="rounded-xl bg-slate-50 border border-slate-200 p-4">
-            <p className="text-xs font-semibold text-slate-500 mb-1">บทคัดย่อโดยย่อ</p>
-            <p className="text-sm text-slate-700 leading-relaxed line-clamp-4">{quickViewProject.abstract}</p>
+          <div className="rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 p-4">
+            <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">บทคัดย่อโดยย่อ</p>
+            <p className="text-sm text-slate-700 dark:text-slate-200 leading-relaxed line-clamp-4">{quickViewProject.abstract}</p>
           </div>
 
           <div>
-            <p className="text-xs font-semibold text-slate-500 mb-2">คณะผู้จัดทำ (กดเพื่อดูโปรไฟล์ได้ทันที)</p>
+            <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">คณะผู้จัดทำ (กดเพื่อดูโปรไฟล์ได้ทันที)</p>
             <div className="flex flex-wrap gap-2">
               {projectAuthors.map((author) => (
                 <Link
                   key={author.id}
                   to={`/authors/${author.id}`}
                   onClick={closeQuickView}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-700 hover:border-blue-300 hover:text-blue-700 transition-colors"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1 text-xs font-medium text-slate-700 dark:text-slate-200 hover:border-blue-300 dark:hover:border-sky-500 hover:text-blue-700 dark:hover:text-sky-300 transition-colors"
                 >
-                  <User className="h-3.5 w-3.5 text-blue-600" />
+                  <User className="h-3.5 w-3.5 text-blue-600 dark:text-sky-400" />
                   {author.name} ({author.classroom})
                 </Link>
               ))}
@@ -96,14 +96,14 @@ export const QuickViewModal: React.FC = () => {
 
           <div className="flex flex-wrap gap-1.5">
             {quickViewProject.technologies.map((tech) => (
-              <span key={tech} className="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">
+              <span key={tech} className="rounded-md bg-slate-100 dark:bg-slate-800 px-2 py-0.5 text-xs font-medium text-slate-600 dark:text-slate-300">
                 #{tech}
               </span>
             ))}
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-200">
-            <div className="flex items-center gap-4 text-xs text-slate-500">
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-200 dark:border-slate-800">
+            <div className="flex items-center gap-4 text-xs text-slate-500 dark:text-slate-400">
               <span className="inline-flex items-center gap-1">
                 <Eye className="h-4 w-4 text-slate-400" />
                 {quickViewProject.views.toLocaleString()} ครั้ง
@@ -120,8 +120,8 @@ export const QuickViewModal: React.FC = () => {
                 onClick={() => handleStarProject(quickViewProject.id)}
                 className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-sm font-semibold transition-colors cursor-pointer ${
                   isStarred
-                    ? 'bg-amber-50 border-amber-300 text-amber-700'
-                    : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-50'
+                    ? 'bg-amber-50 dark:bg-amber-950/50 border-amber-300 dark:border-amber-700 text-amber-700 dark:text-amber-300'
+                    : 'bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700'
                 }`}
               >
                 <Star className={`h-4 w-4 ${isStarred ? 'fill-amber-400 text-amber-500' : ''}`} />

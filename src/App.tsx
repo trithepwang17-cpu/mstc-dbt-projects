@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { AppProvider } from './context/AppContext';
+import { ThemeProvider } from './context/ThemeContext';
 import { PublicLayout } from './components/PublicLayout';
 import { AdminLayout } from './components/AdminLayout';
 import { AuthGateModal } from './components/AuthGateModal';
@@ -31,7 +32,8 @@ const ScrollToTop: React.FC = () => {
 
 export const App: React.FC = () => {
   return (
-    <AppProvider>
+    <ThemeProvider>
+      <AppProvider>
       <BrowserRouter>
         <ScrollToTop />
         <Routes>
@@ -64,6 +66,7 @@ export const App: React.FC = () => {
         <ToastContainer />
       </BrowserRouter>
     </AppProvider>
+    </ThemeProvider>
   );
 };
 
