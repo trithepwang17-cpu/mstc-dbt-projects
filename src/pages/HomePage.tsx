@@ -104,7 +104,7 @@ export const HomePage: React.FC = () => {
               'radial-gradient(circle at 20% 20%, #38bdf8 0%, transparent 40%), radial-gradient(circle at 80% 70%, #2dd4bf 0%, transparent 42%)',
           }}
         />
-        <div className="relative w-full px-4 sm:px-6 lg:px-10 xl:px-14 py-14 sm:py-20">
+        <div className="relative w-full px-4 sm:px-6 lg:px-10 xl:px-14 pt-14 pb-20 sm:pt-20 sm:pb-24">
           <div className="max-w-3xl">
             <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 backdrop-blur-xs px-3.5 py-1 text-xs sm:text-sm font-medium text-sky-200 mb-5">
               <Award className="h-4 w-4 text-amber-300" />
@@ -179,7 +179,7 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* Quick Shortcut Bar (4 buttons) */}
-      <section className="w-full px-4 sm:px-6 lg:px-10 xl:px-14 -mt-6 relative z-10">
+      <section className="w-full px-4 sm:px-6 lg:px-10 xl:px-14 -mt-8 relative z-10 rounded-t-3xl sm:rounded-t-[2rem] bg-slate-50 dark:bg-slate-950 pt-8">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
           {quickShortcuts.map((item) => {
             const Icon = item.icon;

@@ -3,7 +3,7 @@
 
 @theme {
   --font-sans: "Noto Sans Thai", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-heading: "Prompt", "Noto Sans Thai", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-heading: "Noto Sans Thai", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --color-mstc-navy: #0f294a;
   --color-mstc-blue: #1d4ed8;
   --color-dbt-teal: #0d9488;

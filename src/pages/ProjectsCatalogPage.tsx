@@ -1,6 +1,6 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { ArrowUpDown, Filter, Layers, RotateCcw, Search, SlidersHorizontal } from 'lucide-react';
+import { ArrowUpDown, ChevronDown, Layers, RotateCcw, Search, SlidersHorizontal } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { ProjectCard } from '../components/ProjectCard';
 import { CategoryIcon } from '../components/CategoryIcon';
@@ -18,7 +18,17 @@ export const ProjectsCatalogPage: React.FC = () => {
   const [selectedYear, setSelectedYear] = useState(searchParams.get('year') ?? 'all');
   const [selectedTech, setSelectedTech] = useState(searchParams.get('tech') ?? 'all');
   const [sortBy, setSortBy] = useState<SortOption>((searchParams.get('sort') as SortOption) || 'latest');
-  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(true);
+
+  useEffect(() => {
+    setQuery(searchParams.get('q') ?? '');
+    setSelectedType(searchParams.get('type') ?? 'all');
+    setSelectedCategory(searchParams.get('category') ?? 'all');
+    setSelectedLevel(searchParams.get('level') ?? 'all');
+    setSelectedYear(searchParams.get('year') ?? 'all');
+    setSelectedTech(searchParams.get('tech') ?? 'all');
+    setSortBy((searchParams.get('sort') as SortOption) || 'latest');
+  }, [searchParams]);
 
   const showCategoryShowcase = searchParams.get('view') === 'categories';
 
@@ -111,18 +121,26 @@ export const ProjectsCatalogPage: React.FC = () => {
     selectedYear !== 'all' ||
     selectedTech !== 'all';
 
+  const activeFilterCount = [
+    selectedType !== 'all',
+    selectedCategory !== 'all',
+    selectedLevel !== 'all',
+    selectedYear !== 'all',
+    selectedTech !== 'all',
+  ].filter(Boolean).length;
+
   return (
-    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-8">
+    <div className="w-full px-4 sm:px-6 lg:px-10 xl:px-12 py-8 sm:py-10 space-y-6">
       {/* Header Banner */}
       <div className="rounded-2xl bg-gradient-to-r from-[#0f294a] to-[#1e3a8a] p-6 sm:p-8 text-white shadow-md">
         <h1 className="text-2xl sm:text-3xl font-extrabold">
-          {showCategoryShowcase ? 'หมวดหมู่และคลังผลงานโครงงาน' : 'คลังผลงานโครงงานทั้งหมด'}
+          {showCategoryShowcase ? 'หมวดหมู่และคลังผลงานโครงงาน' : 'ฐานข้อมูลโครงงานต่างๆทั้งหมด'}
         </h1>
         <p className="mt-1.5 text-sm text-sky-100 max-w-2xl">
           สืบค้นผลงานจากชื่อเรื่อง รหัสโครงงาน ผู้จัดทำ เทคโนโลยี หรือกรองแบบผสานตามประเภท หมวดหมู่ ชั้นปี และปีการศึกษา
         </p>
 
-        {/* Category Pills Strip when viewing categories or filtering */}
+        {/* Category Pills Strip */}
         <div className="mt-5 flex flex-wrap gap-2">
           <button
             type="button"
@@ -158,204 +176,195 @@ export const ProjectsCatalogPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Search + Sort Bar + Mobile Filter Toggle */}
-      <div className="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
-        <div className="relative flex-1">
-          <Search className="h-4 w-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+      {/* Search Bar (above Filter Bar) */}
+      <div className="space-y-4">
+        <div className="relative w-full">
+          <Search className="h-4 w-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="พิมพ์คำค้น: ชื่อผลงาน, ผู้จัดทำ, รหัสโครงงาน, เทคโนโลยี..."
-            className="w-full rounded-xl border border-slate-300 bg-white pl-10 pr-4 py-2.5 text-sm shadow-2xs focus:border-blue-600 focus:ring-2 focus:ring-blue-100 outline-hidden"
+            placeholder="What project are you looking for?"
+            className="w-full rounded-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 pl-11 pr-4 py-2.5 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 shadow-2xs focus:border-blue-600 focus:ring-2 focus:ring-blue-100 dark:focus:ring-blue-900/40 outline-hidden"
           />
         </div>
 
-        <div className="flex items-center gap-2.5">
-          <button
-            type="button"
-            onClick={() => setMobileFiltersOpen((prev) => !prev)}
-            className="lg:hidden inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-700 cursor-pointer"
-          >
-            <SlidersHorizontal className="h-4 w-4" />
-            ตัวกรอง
-          </button>
+        {/* Dribbble-style Horizontal Filter Bar */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          {/* Left: Toggle Filters Button + Horizontal Filter Dropdowns */}
+          <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => setFiltersOpen((prev) => !prev)}
+              className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition-colors cursor-pointer ${
+                filtersOpen
+                  ? 'border-slate-900 bg-slate-900 text-white dark:border-slate-100 dark:bg-slate-100 dark:text-slate-900'
+                  : 'border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
+              }`}
+              aria-expanded={filtersOpen}
+              aria-label="เปิด-ปิดตัวกรอง"
+            >
+              <SlidersHorizontal className="h-4 w-4" />
+              <span>ตัวกรอง</span>
+              {activeFilterCount > 0 && (
+                <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-blue-600 px-1.5 text-[11px] font-bold text-white">
+                  {activeFilterCount}
+                </span>
+              )}
+            </button>
 
-          <div className="flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-3 py-2 shadow-2xs">
+            {filtersOpen && (
+              <>
+                {/* หมวดหมู่ */}
+                <div className="relative flex items-center">
+                  <select
+                    aria-label="กรองตามหมวดหมู่"
+                    value={selectedCategory}
+                    onChange={(e) => setSelectedCategory(e.target.value)}
+                    className="appearance-none rounded-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 pl-4 pr-8 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 hover:border-slate-400 dark:hover:border-slate-500 focus:border-blue-600 outline-hidden cursor-pointer max-w-[200px] truncate"
+                  >
+                    <option value="all">ทุกหมวดหมู่</option>
+                    {[...categories]
+                      .sort((a, b) => a.order - b.order)
+                      .map((cat) => (
+                        <option key={cat.id} value={cat.id}>
+                          {cat.name}
+                        </option>
+                      ))}
+                  </select>
+                  <ChevronDown className="h-4 w-4 text-slate-400 pointer-events-none absolute right-3" />
+                </div>
+
+                {/* ประเภทผลงาน */}
+                <div className="relative flex items-center">
+                  <select
+                    aria-label="กรองตามประเภทผลงาน"
+                    value={selectedType}
+                    onChange={(e) => setSelectedType(e.target.value)}
+                    className="appearance-none rounded-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 pl-4 pr-8 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 hover:border-slate-400 dark:hover:border-slate-500 focus:border-blue-600 outline-hidden cursor-pointer"
+                  >
+                    <option value="all">ทุกประเภทผลงาน</option>
+                    {projectTypes.map((t) => (
+                      <option key={t} value={t}>
+                        {t}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown className="h-4 w-4 text-slate-400 pointer-events-none absolute right-3" />
+                </div>
+
+                {/* ระดับชั้น */}
+                <div className="relative flex items-center">
+                  <select
+                    aria-label="กรองตามระดับชั้น"
+                    value={selectedLevel}
+                    onChange={(e) => setSelectedLevel(e.target.value)}
+                    className="appearance-none rounded-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 pl-4 pr-8 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 hover:border-slate-400 dark:hover:border-slate-500 focus:border-blue-600 outline-hidden cursor-pointer"
+                  >
+                    <option value="all">ทุกระดับชั้น</option>
+                    <option value="ปวช.">ระดับ ปวช.</option>
+                    <option value="ปวส.">ระดับ ปวส.</option>
+                  </select>
+                  <ChevronDown className="h-4 w-4 text-slate-400 pointer-events-none absolute right-3" />
+                </div>
+
+                {/* ปีการศึกษา */}
+                <div className="relative flex items-center">
+                  <select
+                    aria-label="กรองตามปีการศึกษา"
+                    value={selectedYear}
+                    onChange={(e) => setSelectedYear(e.target.value)}
+                    className="appearance-none rounded-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 pl-4 pr-8 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 hover:border-slate-400 dark:hover:border-slate-500 focus:border-blue-600 outline-hidden cursor-pointer"
+                  >
+                    <option value="all">ทุกปีการศึกษา</option>
+                    {availableYears.map((y) => (
+                      <option key={y} value={y}>
+                        ปี {y}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown className="h-4 w-4 text-slate-400 pointer-events-none absolute right-3" />
+                </div>
+
+                {/* เทคโนโลยี */}
+                <div className="relative flex items-center">
+                  <select
+                    aria-label="กรองตามเทคโนโลยี"
+                    value={selectedTech}
+                    onChange={(e) => setSelectedTech(e.target.value)}
+                    className="appearance-none rounded-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 pl-4 pr-8 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 hover:border-slate-400 dark:hover:border-slate-500 focus:border-blue-600 outline-hidden cursor-pointer max-w-[180px] truncate"
+                  >
+                    <option value="all">ทุกเทคโนโลยี</option>
+                    {availableTechnologies.map((tech) => (
+                      <option key={tech} value={tech}>
+                        {tech}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown className="h-4 w-4 text-slate-400 pointer-events-none absolute right-3" />
+                </div>
+
+                {hasActiveFilter && (
+                  <button
+                    type="button"
+                    onClick={resetFilters}
+                    className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" />
+                    ล้างตัวกรอง
+                  </button>
+                )}
+              </>
+            )}
+          </div>
+
+          {/* Right: Sort Dropdown */}
+          <div className="flex items-center gap-2 rounded-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2 shadow-2xs shrink-0">
             <ArrowUpDown className="h-4 w-4 text-slate-400 shrink-0" />
-            <label htmlFor="sort-select" className="text-xs font-semibold text-slate-500 hidden sm:inline">
-              เรียงตาม:
-            </label>
             <select
               id="sort-select"
+              aria-label="เรียงตาม"
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as SortOption)}
-              className="text-sm font-semibold text-slate-800 bg-transparent outline-hidden cursor-pointer"
+              className="text-sm font-semibold text-slate-800 dark:text-slate-200 bg-transparent outline-hidden cursor-pointer"
             >
-              <option value="latest">ล่าสุด</option>
-              <option value="popular">ยอดนิยม</option>
-              <option value="title">ชื่อ ก-ฮ</option>
+              <option value="latest" className="bg-white dark:bg-slate-900">ล่าสุด</option>
+              <option value="popular" className="bg-white dark:bg-slate-900">ยอดนิยม</option>
+              <option value="title" className="bg-white dark:bg-slate-900">ชื่อ ก-ฮ</option>
             </select>
           </div>
         </div>
-      </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 items-start">
-        {/* Multi-Filter Sidebar */}
-        <aside
-          className={`${
-            mobileFiltersOpen ? 'block' : 'hidden'
-          } lg:block rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs space-y-5 lg:sticky lg:top-24`}
-        >
-          <div className="flex items-center justify-between">
-            <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-              <Filter className="h-4 w-4 text-blue-600" />
-              ตัวกรองแบบผสาน
-            </h2>
-            {hasActiveFilter && (
-              <button
-                type="button"
-                onClick={resetFilters}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-rose-600 hover:text-rose-700 cursor-pointer"
-              >
-                <RotateCcw className="h-3.5 w-3.5" />
-                ล้างตัวกรอง
-              </button>
-            )}
-          </div>
-
-          {/* ประเภทผลงาน */}
-          <div>
-            <label className="block text-xs font-bold text-slate-600 mb-1.5">ประเภทผลงาน</label>
-            <select
-              value={selectedType}
-              onChange={(e) => setSelectedType(e.target.value)}
-              className="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm focus:bg-white focus:border-blue-600 outline-hidden"
-            >
-              <option value="all">ทั้งหมด</option>
-              {projectTypes.map((t) => (
-                <option key={t} value={t}>
-                  {t}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {/* หมวดหมู่ */}
-          <div>
-            <label className="block text-xs font-bold text-slate-600 mb-1.5">หมวดหมู่</label>
-            <select
-              value={selectedCategory}
-              onChange={(e) => setSelectedCategory(e.target.value)}
-              className="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm focus:bg-white focus:border-blue-600 outline-hidden"
-            >
-              <option value="all">ทุกหมวดหมู่</option>
-              {[...categories]
-                .sort((a, b) => a.order - b.order)
-                .map((cat) => (
-                  <option key={cat.id} value={cat.id}>
-                    {cat.name}
-                  </option>
-                ))}
-            </select>
-          </div>
-
-          {/* ระดับชั้น */}
-          <div>
-            <label className="block text-xs font-bold text-slate-600 mb-1.5">ระดับชั้น</label>
-            <div className="grid grid-cols-3 gap-1.5">
-              {(['all', 'ปวช.', 'ปวส.'] as const).map((lvl) => (
-                <button
-                  key={lvl}
-                  type="button"
-                  onClick={() => setSelectedLevel(lvl)}
-                  className={`rounded-xl border py-2 text-xs font-semibold transition-colors cursor-pointer ${
-                    selectedLevel === lvl
-                      ? 'bg-blue-700 border-blue-700 text-white'
-                      : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
-                  }`}
-                >
-                  {lvl === 'all' ? 'ทั้งหมด' : lvl}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* ปีการศึกษา */}
-          <div>
-            <label className="block text-xs font-bold text-slate-600 mb-1.5">ปีการศึกษา</label>
-            <select
-              value={selectedYear}
-              onChange={(e) => setSelectedYear(e.target.value)}
-              className="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm focus:bg-white focus:border-blue-600 outline-hidden"
-            >
-              <option value="all">ทุกปีการศึกษา</option>
-              {availableYears.map((y) => (
-                <option key={y} value={y}>
-                  ปีการศึกษา {y}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {/* เทคโนโลยี */}
-          <div>
-            <label className="block text-xs font-bold text-slate-600 mb-1.5">เทคโนโลยีที่ใช้</label>
-            <select
-              value={selectedTech}
-              onChange={(e) => setSelectedTech(e.target.value)}
-              className="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm focus:bg-white focus:border-blue-600 outline-hidden"
-            >
-              <option value="all">ทุกเทคโนโลยี</option>
-              {availableTechnologies.map((tech) => (
-                <option key={tech} value={tech}>
-                  {tech}
-                </option>
-              ))}
-            </select>
-          </div>
-        </aside>
-
-        {/* Results Grid */}
-        <div className="lg:col-span-3 space-y-4">
-          <div className="flex items-center justify-between text-sm text-slate-600">
-            <p>
-              พบผลงานทั้งหมด <strong className="text-slate-900">{filteredProjects.length}</strong> รายการ
-            </p>
-            {hasActiveFilter && (
-              <button
-                type="button"
-                onClick={resetFilters}
-                className="text-xs font-semibold text-blue-700 hover:underline cursor-pointer"
-              >
-                แสดงทั้งหมด
-              </button>
-            )}
-          </div>
-
-          {filteredProjects.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center">
-              <Search className="h-10 w-10 text-slate-300 mx-auto mb-3" />
-              <h3 className="text-base font-bold text-slate-900">ไม่พบโครงงานที่ตรงกับเงื่อนไข</h3>
-              <p className="mt-1 text-sm text-slate-500">ลองเปลี่ยนคำค้นหาหรือล้างตัวกรองเพื่อดูรายการอื่น ๆ</p>
-              <button
-                type="button"
-                onClick={resetFilters}
-                className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800 cursor-pointer"
-              >
-                <RotateCcw className="h-4 w-4" />
-                ล้างตัวกรองทั้งหมด
-              </button>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-              {filteredProjects.map((project) => (
-                <ProjectCard key={project.id} project={project} />
-              ))}
-            </div>
-          )}
+        {/* Results Count (below Filter Bar, above Cards) */}
+        <div className="flex items-center justify-between">
+          <p className="text-sm text-slate-600 dark:text-slate-400">
+            พบผลงานทั้งหมด <strong className="text-slate-900 dark:text-white">{filteredProjects.length}</strong> รายการ
+          </p>
         </div>
       </div>
+
+      {/* Results Grid (4 cards per row on desktop) */}
+      {filteredProjects.length === 0 ? (
+        <div className="rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-12 text-center">
+          <Search className="h-10 w-10 text-slate-300 dark:text-slate-600 mx-auto mb-3" />
+          <h3 className="text-base font-bold text-slate-900 dark:text-white">ไม่พบโครงงานที่ตรงกับเงื่อนไข</h3>
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">ลองเปลี่ยนคำค้นหาหรือล้างตัวกรองเพื่อดูรายการอื่น ๆ</p>
+          <button
+            type="button"
+            onClick={resetFilters}
+            className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800 cursor-pointer"
+          >
+            <RotateCcw className="h-4 w-4" />
+            ล้างตัวกรองทั้งหมด
+          </button>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+          {filteredProjects.map((project) => (
+            <ProjectCard key={project.id} project={project} />
+          ))}
+        </div>
+      )}
     </div>
   );
 };
