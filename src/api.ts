@@ -18,6 +18,32 @@ export interface Taxonomy {
   projectTypes: string[];
 }
 
+export interface ProjectQueryParams {
+  page?: number;
+  pageSize?: number;
+  q?: string;
+  type?: string;
+  category?: string;
+  level?: string;
+  year?: string;
+  tech?: string;
+  sort?: 'latest' | 'popular' | 'title';
+}
+
+export interface PaginatedProjects {
+  items: Project[];
+  page: number;
+  pageSize: number;
+  total: number;
+  totalPages: number;
+  facets: {
+    totalPublished: number;
+    years: string[];
+    technologies: string[];
+    categoryCounts: Record<string, number>;
+  };
+}
+
 export class ApiError extends Error {
   constructor(public status: number, message: string) { super(message); }
 }
@@ -47,6 +73,20 @@ const del = <T,>(p: string) => request<T>('DELETE', p);
 
 export const api = {
   bootstrap: () => get<Bootstrap>('/api/bootstrap'),
+  getProjects: (params: ProjectQueryParams = {}) => {
+    const sp = new URLSearchParams();
+    if (params.page) sp.set('page', String(params.page));
+    if (params.pageSize) sp.set('pageSize', String(params.pageSize));
+    if (params.q?.trim()) sp.set('q', params.q.trim());
+    if (params.type && params.type !== 'all') sp.set('type', params.type);
+    if (params.category && params.category !== 'all') sp.set('category', params.category);
+    if (params.level && params.level !== 'all') sp.set('level', params.level);
+    if (params.year && params.year !== 'all') sp.set('year', params.year);
+    if (params.tech && params.tech !== 'all') sp.set('tech', params.tech);
+    if (params.sort) sp.set('sort', params.sort);
+    const qs = sp.toString();
+    return get<PaginatedProjects>(qs ? `/api/projects?${qs}` : '/api/projects');
+  },
 
   studentLogin: (studentCode: string, password: string) =>
     post<{ student: PublicStudent }>('/api/auth/student/login', { studentCode, password }),

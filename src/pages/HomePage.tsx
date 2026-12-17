@@ -1,15 +1,18 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
   Award,
   BookOpen,
+  CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Cpu,
   FolderKanban,
   GraduationCap,
   Layers,
+  Pause,
+  Play,
   Search,
   Sparkles,
   Users,
@@ -22,6 +25,8 @@ export const HomePage: React.FC = () => {
   const { projects, categories, authors } = useApp();
   const navigate = useNavigate();
   const [heroQuery, setHeroQuery] = useState('');
+  const [showcaseIndex, setShowcaseIndex] = useState(0);
+  const [showcasePaused, setShowcasePaused] = useState(false);
   const scrollStripRef = useRef<HTMLDivElement>(null);
 
   const publishedProjects = useMemo(
@@ -32,6 +37,25 @@ export const HomePage: React.FC = () => {
   const featuredProjects = useMemo(
     () => publishedProjects.filter((p) => p.featured),
     [publishedProjects]
+  );
+
+  const showcaseProjects = useMemo(
+    () => (featuredProjects.length > 0 ? featuredProjects : publishedProjects.slice(0, 5)),
+    [featuredProjects, publishedProjects]
+  );
+
+  useEffect(() => {
+    if (showcaseProjects.length <= 1 || showcasePaused) return;
+    const timer = window.setInterval(() => {
+      setShowcaseIndex((prev) => (prev + 1) % showcaseProjects.length);
+    }, 5000);
+    return () => window.clearInterval(timer);
+  }, [showcaseProjects.length, showcasePaused]);
+
+  const activeShowcase = showcaseProjects[showcaseIndex % Math.max(showcaseProjects.length, 1)];
+  const activeShowcaseAuthors = useMemo(
+    () => (activeShowcase ? authors.filter((a) => activeShowcase.authorIds.includes(a.id)) : []),
+    [activeShowcase, authors]
   );
 
   const latestProjects = useMemo(
@@ -104,76 +128,169 @@ export const HomePage: React.FC = () => {
               'radial-gradient(circle at 20% 20%, #38bdf8 0%, transparent 40%), radial-gradient(circle at 80% 70%, #2dd4bf 0%, transparent 42%)',
           }}
         />
-        <div className="relative w-full px-4 sm:px-6 lg:px-10 xl:px-14 pt-14 pb-20 sm:pt-20 sm:pb-24">
-          <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 backdrop-blur-xs px-3.5 py-1 text-xs sm:text-sm font-medium text-sky-200 mb-5">
-              <Award className="h-4 w-4 text-amber-300" />
-              <span>คลังปัญญาดิจิทัล · สาขาเทคโนโลยีธุรกิจดิจิทัล วิทยาลัยเทคนิคแม่สอด</span>
-            </div>
-
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight">
-              ฐานข้อมูลโครงงาน สิ่งประดิษฐ์ และนวัตกรรมนักศึกษา
-            </h1>
-            <p className="mt-4 text-sm sm:text-base lg:text-lg text-slate-200 leading-relaxed max-w-2xl">
-              สืบค้น ศึกษาแนวคิด ต่อยอดผลงานวิชาชีพของนักเรียน นักศึกษา ระดับ ปวช. และ ปวส.
-              สาขาเทคโนโลยีธุรกิจดิจิทัล วิทยาลัยเทคนิคแม่สอด ได้อย่างสะดวกรวดเร็วทุกอุปกรณ์
-            </p>
-
-            {/* Primary Search Box */}
-            <form onSubmit={handleSearch} className="mt-7">
-              <div className="flex flex-col sm:flex-row gap-2.5 rounded-2xl bg-white dark:bg-slate-900 p-2 shadow-2xl border border-white/20 dark:border-slate-700">
-                <div className="relative flex-1">
-                  <Search className="h-5 w-5 text-slate-400 dark:text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                  <span
-                    aria-hidden="true"
-                    className="absolute left-11 top-1/2 -translate-y-1/2 h-6 w-px bg-slate-300 dark:bg-slate-600 pointer-events-none"
-                  />
-                  <input
-                    type="search"
-                    value={heroQuery}
-                    onChange={(e) => setHeroQuery(e.target.value)}
-                    placeholder="ค้นหาชื่อโครงงาน รหัส (เช่น DBT-2568) ผู้จัดทำ หรือเทคโนโลยี..."
-                    className="w-full rounded-xl bg-transparent pl-14 pr-4 py-3 text-sm sm:text-base text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-hidden"
-                  />
-                </div>
-                <button
-                  type="submit"
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-700 hover:bg-blue-800 px-6 py-3 text-sm sm:text-base font-bold text-white shadow-sm transition-colors cursor-pointer"
-                >
-                  <Search className="h-4 w-4" />
-                  ค้นหาผลงาน
-                </button>
+        <div className="relative w-full px-4 sm:px-6 lg:px-10 xl:px-14 pt-12 pb-20 sm:pt-16 sm:pb-24">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+            {/* Left Column: Headline + Value Proposition List + Search */}
+            <div className="lg:col-span-6">
+              <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 backdrop-blur-xs px-3.5 py-1 text-xs sm:text-sm font-medium text-sky-200 mb-5">
+                <Award className="h-4 w-4 text-amber-300" />
+                <span>คลังปัญญาดิจิทัล · สาขาเทคโนโลยีธุรกิจดิจิทัล วิทยาลัยเทคนิคแม่สอด</span>
               </div>
-              <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-sky-200">
-                <span>คำค้นยอดนิยม:</span>
-                {['React', 'ESP32', 'แชทบอท', 'อีคอมเมิร์ซ', 'ปวช.3/1'].map((tag) => (
+
+              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight">
+                คลังค้นหาฐานข้อมูลโครงงานและ
+                <span className="block text-sky-300 mt-1">นวัตกรรมนักศึกษา DBT</span>
+              </h1>
+
+              {/* Value Proposition List (3 Benefit Bullets) */}
+              <ul className="mt-5 space-y-2.5 text-sm sm:text-base text-slate-200 max-w-2xl">
+                <li className="flex items-start gap-2.5">
+                  <CheckCircle2 className="h-5 w-5 text-teal-300 shrink-0 mt-0.5" />
+                  <span>สืบค้นโครงงาน ปวช. และ ปวส. ได้ครบทุกหมวดหมู่</span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <CheckCircle2 className="h-5 w-5 text-teal-300 shrink-0 mt-0.5" />
+                  <span>ศึกษาแนวคิดและต่อยอดผลงานวิชาชีพได้จริง</span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <CheckCircle2 className="h-5 w-5 text-teal-300 shrink-0 mt-0.5" />
+                  <span>บันทึกโครงงานและติดตามผลงานที่น่าสนใจได้ทุกอุปกรณ์</span>
+                </li>
+              </ul>
+
+              {/* Primary Search Box */}
+              <form onSubmit={handleSearch} className="mt-6 max-w-xl">
+                <div className="flex flex-col sm:flex-row gap-2 rounded-2xl bg-white dark:bg-slate-900 p-1.5 shadow-xl border border-white/20 dark:border-slate-700">
+                  <div className="relative flex-1">
+                    <Search className="h-4 w-4 text-slate-400 dark:text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <span
+                      aria-hidden="true"
+                      className="absolute left-10 top-1/2 -translate-y-1/2 h-5 w-px bg-slate-300 dark:bg-slate-600 pointer-events-none"
+                    />
+                    <input
+                      type="search"
+                      value={heroQuery}
+                      onChange={(e) => setHeroQuery(e.target.value)}
+                      placeholder="What project are you looking for?"
+                      className="w-full rounded-xl bg-transparent pl-12 pr-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-hidden"
+                    />
+                  </div>
                   <button
-                    key={tag}
-                    type="button"
-                    onClick={() => navigate(`/projects?q=${encodeURIComponent(tag)}`)}
-                    className="rounded-full bg-white/10 hover:bg-white/20 px-2.5 py-1 text-white transition-colors cursor-pointer"
+                    type="submit"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-blue-700 hover:bg-blue-800 px-5 py-2 text-sm font-bold text-white shadow-sm transition-colors cursor-pointer"
                   >
-                    {tag}
+                    <Search className="h-4 w-4" />
+                    ค้นหาผลงาน
                   </button>
-                ))}
-              </div>
-            </form>
+                </div>
+                <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-sky-200">
+                  <span>คำค้นยอดนิยม:</span>
+                  {['React', 'ESP32', 'แชทบอท', 'อีคอมเมิร์ซ', 'ปวช.3/1'].map((tag) => (
+                    <button
+                      key={tag}
+                      type="button"
+                      onClick={() => navigate(`/projects?q=${encodeURIComponent(tag)}`)}
+                      className="rounded-full bg-white/10 hover:bg-white/20 px-2.5 py-1 text-white transition-colors cursor-pointer"
+                    >
+                      {tag}
+                    </button>
+                  ))}
+                </div>
+              </form>
 
-            {/* Hero stats */}
-            <div className="mt-8 grid grid-cols-3 gap-4 max-w-lg border-t border-white/15 pt-6">
-              <div>
-                <p className="text-2xl sm:text-3xl font-extrabold text-white">{publishedProjects.length}+</p>
-                <p className="text-xs text-slate-300">ผลงานเผยแพร่</p>
-              </div>
-              <div>
-                <p className="text-2xl sm:text-3xl font-extrabold text-amber-300">{categories.length}</p>
-                <p className="text-xs text-slate-300">หมวดหมู่ความเชี่ยวชาญ</p>
-              </div>
-              <div>
-                <p className="text-2xl sm:text-3xl font-extrabold text-teal-300">{authors.length}</p>
-                <p className="text-xs text-slate-300">นักศึกษาผู้จัดทำ</p>
+              {/* Hero stats */}
+              <div className="mt-8 grid grid-cols-3 gap-4 max-w-lg border-t border-white/15 pt-6">
+                <div>
+                  <p className="text-2xl sm:text-3xl font-extrabold text-white">{publishedProjects.length}+</p>
+                  <p className="text-xs text-slate-300">ผลงานเผยแพร่</p>
+                </div>
+                <div>
+                  <p className="text-2xl sm:text-3xl font-extrabold text-amber-300">{categories.length}</p>
+                  <p className="text-xs text-slate-300">หมวดหมู่ความเชี่ยวชาญ</p>
+                </div>
+                <div>
+                  <p className="text-2xl sm:text-3xl font-extrabold text-teal-300">{authors.length}</p>
+                  <p className="text-xs text-slate-300">นักศึกษาผู้จัดทำ</p>
+                </div>
               </div>
             </div>
+
+            {/* Right Column: Featured Project Showcase Card */}
+            {activeShowcase && (
+              <div className="lg:col-span-6">
+                <div className="relative overflow-hidden rounded-3xl border border-white/20 ring-1 ring-white/15 bg-slate-950/75 shadow-[0_28px_65px_-12px_rgba(0,0,0,0.75)] backdrop-blur-xs">
+                  <Link to={`/projects/${activeShowcase.id}`} className="group block relative aspect-4/3 w-full overflow-hidden">
+                    <img
+                      src={activeShowcase.coverImage}
+                      alt={activeShowcase.title}
+                      className="h-full w-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/25 to-transparent" />
+
+                    {/* Top badge */}
+                    <div className="absolute top-4 left-4 inline-flex items-center gap-1.5 rounded-full bg-slate-950/70 backdrop-blur-xs border border-white/15 px-3 py-1 text-xs font-semibold text-amber-300">
+                      <Sparkles className="h-3.5 w-3.5" />
+                      <span>ผลงานแนะนำ · {activeShowcase.level}</span>
+                    </div>
+
+                    {/* Project title overlay */}
+                    <div className="absolute bottom-16 left-4 right-4">
+                      <p className="text-[11px] font-mono font-semibold text-sky-300 uppercase tracking-wider">
+                        {activeShowcase.projectCode}
+                      </p>
+                      <h2 className="mt-1 text-lg sm:text-xl font-bold text-white line-clamp-2 leading-snug group-hover:text-sky-200 transition-colors">
+                        {activeShowcase.title}
+                      </h2>
+                    </div>
+                  </Link>
+
+                  {/* Bottom controls bar (Pause/Play + Dots + Author Pill) */}
+                  <div className="absolute bottom-3.5 left-4 right-4 flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      {showcaseProjects.length > 1 && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => setShowcasePaused((p) => !p)}
+                            aria-label={showcasePaused ? 'เล่นสไลด์อัตโนมัติ' : 'หยุดสไลด์ชั่วคราว'}
+                            className="flex h-8 w-8 items-center justify-center rounded-full bg-white/95 text-slate-900 hover:bg-white shadow-sm transition-colors cursor-pointer"
+                          >
+                            {showcasePaused ? <Play className="h-3.5 w-3.5" /> : <Pause className="h-3.5 w-3.5" />}
+                          </button>
+                          <div className="hidden sm:flex items-center gap-1 rounded-full bg-slate-950/60 backdrop-blur-xs px-2.5 py-1.5">
+                            {showcaseProjects.map((item, idx) => (
+                              <button
+                                key={item.id}
+                                type="button"
+                                onClick={() => setShowcaseIndex(idx)}
+                                aria-label={`แสดงผลงานแนะนำลำดับที่ ${idx + 1}`}
+                                className={`h-1.5 rounded-full transition-all cursor-pointer ${
+                                  idx === showcaseIndex % showcaseProjects.length
+                                    ? 'w-4 bg-white'
+                                    : 'w-1.5 bg-white/40 hover:bg-white/70'
+                                }`}
+                              />
+                            ))}
+                          </div>
+                        </>
+                      )}
+                    </div>
+
+                    {activeShowcaseAuthors.length > 0 && (
+                      <Link
+                        to={`/authors/${activeShowcaseAuthors[0].id}`}
+                        className="inline-flex items-center gap-2 rounded-full bg-white/95 hover:bg-white pl-1.5 pr-3 py-1 text-xs font-semibold text-slate-900 shadow-sm transition-colors max-w-[60%]"
+                      >
+                        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#0f294a] to-blue-600 text-[10px] font-bold text-white">
+                          {activeShowcaseAuthors[0].name.slice(0, 2)}
+                        </span>
+                        <span className="truncate">{activeShowcaseAuthors[0].name}</span>
+                      </Link>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </section>

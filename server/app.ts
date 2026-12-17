@@ -144,6 +144,123 @@ app.get('/api/bootstrap', async (c) => {
   });
 });
 
+// ---------- projects: ค้นหา กรอง เรียงลำดับ และแบ่งหน้าฝั่งเซิร์ฟเวอร์ ----------
+const LIST_COLUMNS =
+  'id, project_code, title, subtitle, type, category_id, department_name, level, academic_year, status, featured, cover_image, abstract, author_ids, advisor, technologies, views, stars_count, created_at, updated_at';
+
+app.get('/api/projects', async (c) => {
+  const staffRow = await currentStaffRow(c);
+  const isStaff = !!staffRow;
+
+  const rawPage = Number(c.req.query('page') ?? 1);
+  const rawPageSize = Number(c.req.query('pageSize') ?? 12);
+  const page = Number.isFinite(rawPage) && rawPage >= 1 ? Math.floor(rawPage) : 1;
+  const pageSize = Number.isFinite(rawPageSize) && rawPageSize >= 1 ? Math.min(48, Math.floor(rawPageSize)) : 12;
+
+  const q = s(c.req.query('q'), 200).toLowerCase();
+  const type = s(c.req.query('type'), 100);
+  const category = s(c.req.query('category'), 100);
+  const lvl = s(c.req.query('level'), 20);
+  const year = s(c.req.query('year'), 20);
+  const tech = s(c.req.query('tech'), 100);
+  const sort = s(c.req.query('sort'), 20);
+  const reqStatus = s(c.req.query('status'), 20);
+
+  const where: string[] = [];
+  const args: (string | number)[] = [];
+
+  // ผู้ใช้ทั่วไปเห็นเฉพาะ published; เจ้าหน้าที่สามารถกรองตามสถานะได้
+  if (!isStaff) {
+    where.push("status = 'published'");
+  } else if (reqStatus && reqStatus !== 'all' && ['published', 'pending', 'revision', 'draft'].includes(reqStatus)) {
+    where.push('status = ?');
+    args.push(reqStatus);
+  }
+
+  if (type && type !== 'all') {
+    where.push('type = ?');
+    args.push(type);
+  }
+  if (category && category !== 'all') {
+    where.push('category_id = ?');
+    args.push(category);
+  }
+  if (lvl && lvl !== 'all') {
+    where.push('level = ?');
+    args.push(lvl);
+  }
+  if (year && year !== 'all') {
+    where.push('academic_year = ?');
+    args.push(year);
+  }
+  if (tech && tech !== 'all') {
+    where.push('EXISTS (SELECT 1 FROM json_each(projects.technologies) WHERE value = ?)');
+    args.push(tech);
+  }
+  if (q) {
+    const like = `%${q}%`;
+    where.push(
+      `(LOWER(title) LIKE ? OR LOWER(subtitle) LIKE ? OR LOWER(project_code) LIKE ? OR LOWER(abstract) LIKE ? OR LOWER(advisor) LIKE ? OR LOWER(type) LIKE ? OR LOWER(technologies) LIKE ? OR EXISTS (SELECT 1 FROM authors a WHERE LOWER(a.name || ' ' || a.classroom) LIKE ? AND instr(projects.author_ids, '"' || a.id || '"') > 0))`
+    );
+    args.push(like, like, like, like, like, like, like, like);
+  }
+
+  const whereSql = where.length > 0 ? `WHERE ${where.join(' AND ')}` : '';
+  const orderSql =
+    sort === 'popular'
+      ? 'ORDER BY (views + stars_count * 5) DESC, created_at DESC, rowid DESC'
+      : sort === 'title'
+        ? 'ORDER BY title COLLATE NOCASE ASC, rowid DESC'
+        : 'ORDER BY created_at DESC, rowid DESC';
+
+  const countRes = await db.execute({ sql: `SELECT COUNT(*) AS total FROM projects ${whereSql}`, args });
+  const total = Number(countRes.rows[0]?.total ?? 0);
+  const totalPages = Math.max(1, Math.ceil(total / pageSize));
+  const safePage = Math.min(page, totalPages);
+  const offset = (safePage - 1) * pageSize;
+
+  const facetWhere = isStaff ? '' : "WHERE status = 'published'";
+  const [rowsRes, facetRes] = await Promise.all([
+    db.execute({
+      sql: `SELECT ${LIST_COLUMNS} FROM projects ${whereSql} ${orderSql} LIMIT ? OFFSET ?`,
+      args: [...args, pageSize, offset],
+    }),
+    db.execute(`SELECT category_id, academic_year, technologies FROM projects ${facetWhere}`),
+  ]);
+
+  const yearsSet = new Set<string>();
+  const techSet = new Set<string>();
+  const categoryCounts: Record<string, number> = {};
+  for (const r of facetRes.rows) {
+    const y = String(r.academic_year ?? '');
+    if (y) yearsSet.add(y);
+    const cid = String(r.category_id ?? '');
+    if (cid) categoryCounts[cid] = (categoryCounts[cid] ?? 0) + 1;
+    try {
+      const techs = JSON.parse(String(r.technologies ?? '[]'));
+      if (Array.isArray(techs)) {
+        for (const t of techs) if (typeof t === 'string' && t) techSet.add(t);
+      }
+    } catch {
+      // ignore invalid JSON
+    }
+  }
+
+  return c.json({
+    items: rowsRes.rows.map(toProject),
+    page: safePage,
+    pageSize,
+    total,
+    totalPages,
+    facets: {
+      totalPublished: facetRes.rows.length,
+      years: Array.from(yearsSet).sort((a, b) => b.localeCompare(a)),
+      technologies: Array.from(techSet).sort((a, b) => a.localeCompare(b)),
+      categoryCounts,
+    },
+  });
+});
+
 // ---------- auth: นักศึกษา ----------
 app.post('/api/auth/student/login', async (c) => {
   const b = await body(c);
