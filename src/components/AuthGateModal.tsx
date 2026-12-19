@@ -46,47 +46,51 @@ export const AuthGateModal: React.FC = () => {
   };
 
   return (
-    <div className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
+    <div
+      className="fixed inset-0 z-[70] flex items-center justify-center overflow-y-auto overflow-x-hidden bg-slate-950/60 backdrop-blur-xs p-4"
+      onClick={closeAuthModal}
+    >
       <div
         role="dialog"
         aria-modal="true"
         aria-label="ยืนยันตัวตนนักศึกษา"
-        className="relative w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden"
+        onClick={(e) => e.stopPropagation()}
+        className="relative my-auto flex max-h-[90dvh] w-full max-w-md min-w-0 flex-col rounded-2xl bg-white dark:bg-slate-900 shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden"
       >
         {/* Top banner */}
-        <div className="bg-gradient-to-r from-[#0f294a] to-[#1e40af] px-6 py-5 text-white">
+        <div className="relative shrink-0 bg-gradient-to-r from-[#0f294a] to-[#1e40af] px-4 sm:px-6 py-4 sm:py-5 pr-14 text-white">
           <button
             type="button"
             onClick={closeAuthModal}
-            className="absolute top-4 right-4 rounded-full p-1.5 text-white/80 hover:bg-white/15 hover:text-white transition-colors"
+            className="absolute top-3 right-3 flex h-10 w-10 items-center justify-center rounded-full text-white/90 hover:bg-white/15 hover:text-white focus:outline-hidden focus:ring-2 focus:ring-white/60 transition-colors cursor-pointer"
             aria-label="ปิดหน้าต่าง"
           >
             <X className="h-5 w-5" />
           </button>
-          <div className="flex items-center gap-2.5 text-sky-200 text-xs font-semibold uppercase tracking-wider mb-1">
-            <Lock className="h-4 w-4" />
-            Student Auth Gate
+          <div className="flex items-center gap-2 text-sky-200 text-xs font-semibold uppercase tracking-wider mb-1">
+            <Lock className="h-4 w-4 shrink-0" />
+            <span className="truncate">Student Auth Gate</span>
           </div>
-          <h2 className="text-lg font-bold leading-snug">ยืนยันตัวตนนักศึกษา</h2>
-          <p className="mt-1 text-xs sm:text-sm text-sky-100 leading-relaxed">{actionContextMessage}</p>
+          <h2 className="text-base sm:text-lg font-bold leading-snug">ยืนยันตัวตนนักศึกษา</h2>
+          <p className="mt-1 text-xs sm:text-sm text-sky-100 leading-relaxed break-words">{actionContextMessage}</p>
         </div>
 
         {/* Tabs */}
-        <div className="grid grid-cols-2 border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
+        <div className="shrink-0 grid grid-cols-2 min-w-0 border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
           <button
             type="button"
             onClick={() => {
               setTab('login');
               setError('');
             }}
-            className={`flex items-center justify-center gap-2 py-3 text-sm font-semibold transition-colors ${
+            className={`flex min-h-11 min-w-0 items-center justify-center gap-1.5 sm:gap-2 px-2 py-3 text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
               tab === 'login'
                 ? 'bg-white dark:bg-slate-900 text-blue-700 dark:text-sky-400 border-b-2 border-blue-700 dark:border-sky-400'
                 : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
             }`}
           >
-            <UserCheck className="h-4 w-4" />
-            เข้าสู่ระบบ
+            <UserCheck className="h-4 w-4 shrink-0" />
+            <span className="truncate">เข้าสู่ระบบ</span>
           </button>
           <button
             type="button"
@@ -94,18 +98,18 @@ export const AuthGateModal: React.FC = () => {
               setTab('register');
               setError('');
             }}
-            className={`flex items-center justify-center gap-2 py-3 text-sm font-semibold transition-colors ${
+            className={`flex min-h-11 min-w-0 items-center justify-center gap-1.5 sm:gap-2 px-2 py-3 text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
               tab === 'register'
                 ? 'bg-white dark:bg-slate-900 text-blue-700 dark:text-sky-400 border-b-2 border-blue-700 dark:border-sky-400'
                 : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
             }`}
           >
-            <UserPlus className="h-4 w-4" />
-            ลงทะเบียนใหม่
+            <UserPlus className="h-4 w-4 shrink-0" />
+            <span className="truncate">ลงทะเบียนใหม่</span>
           </button>
         </div>
 
-        <div className="p-6">
+        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-6">
           {error && (
             <div className="mb-4 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 px-3.5 py-2.5 text-xs sm:text-sm text-rose-700 dark:text-rose-300">
               {error}
@@ -147,7 +151,7 @@ export const AuthGateModal: React.FC = () => {
 
               <button
                 type="submit"
-                className="w-full rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-semibold py-2.5 text-sm shadow-sm transition-colors cursor-pointer"
+                className="w-full min-h-11 rounded-xl bg-blue-700 hover:bg-blue-800 focus:outline-hidden focus:ring-2 focus:ring-blue-400 text-white font-semibold py-2.5 text-sm shadow-sm transition-colors cursor-pointer"
               >
                 เข้าสู่ระบบและดำเนินการต่อ
               </button>
@@ -176,8 +180,8 @@ export const AuthGateModal: React.FC = () => {
                   className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 px-3.5 py-2 text-sm focus:border-blue-600 focus:ring-2 focus:ring-blue-100 dark:focus:ring-blue-900/40 outline-hidden"
                 />
               </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 min-w-0">
+                <div className="min-w-0">
                   <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">ระดับชั้น</label>
                   <select
                     value={level}
@@ -186,13 +190,13 @@ export const AuthGateModal: React.FC = () => {
                       setLevel(val);
                       setClassroom(val === 'ปวช.' ? 'ปวช.3/1' : 'ปวส.2/1');
                     }}
-                    className="w-full rounded-xl border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:border-blue-600 outline-hidden"
+                    className="w-full min-w-0 rounded-xl border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:border-blue-600 outline-hidden"
                   >
                     <option value="ปวช.">ปวช.</option>
                     <option value="ปวส.">ปวส.</option>
                   </select>
                 </div>
-                <div>
+                <div className="min-w-0">
                   <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">ห้องเรียน</label>
                   <input
                     type="text"
@@ -200,7 +204,7 @@ export const AuthGateModal: React.FC = () => {
                     value={classroom}
                     onChange={(e) => setClassroom(e.target.value)}
                     placeholder="เช่น ปวช.3/1"
-                    className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 px-3.5 py-2 text-sm focus:border-blue-600 outline-hidden"
+                    className="w-full min-w-0 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 px-3.5 py-2 text-sm focus:border-blue-600 outline-hidden"
                   />
                 </div>
               </div>
@@ -218,7 +222,7 @@ export const AuthGateModal: React.FC = () => {
               </div>
               <button
                 type="submit"
-                className="w-full rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold py-2.5 text-sm shadow-sm transition-colors cursor-pointer"
+                className="w-full min-h-11 rounded-xl bg-teal-600 hover:bg-teal-700 focus:outline-hidden focus:ring-2 focus:ring-teal-400 text-white font-semibold py-2.5 text-sm shadow-sm transition-colors cursor-pointer"
               >
                 ลงทะเบียนและดำเนินการต่อทันที
               </button>

@@ -172,10 +172,10 @@ export const MyProfilePage: React.FC = () => {
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+    <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8 py-5 sm:py-10">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8 items-start">
         {/* Left Column: Avatar Upload, Student ID, Class/Department, Joined Date */}
-        <aside className="lg:col-span-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs space-y-6">
+        <aside className="lg:col-span-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-6 shadow-2xs space-y-5 sm:space-y-6">
           <div className="flex flex-col items-center text-center">
             <div className="relative group">
               <div className="h-28 w-28 rounded-full overflow-hidden border-4 border-blue-100 bg-gradient-to-br from-[#0f294a] to-blue-600 flex items-center justify-center text-2xl font-extrabold text-white shadow-md">
@@ -252,7 +252,7 @@ export const MyProfilePage: React.FC = () => {
           <button
             type="button"
             onClick={logoutStudent}
-            className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-rose-200 bg-rose-50/70 py-2.5 text-sm font-semibold text-rose-700 hover:bg-rose-100 transition-colors cursor-pointer"
+            className="w-full min-h-11 inline-flex items-center justify-center gap-2 rounded-xl border border-rose-200 dark:border-rose-800 bg-rose-50/70 dark:bg-rose-950/40 py-2.5 text-sm font-semibold text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-950/70 transition-colors cursor-pointer"
           >
             <LogOut className="h-4 w-4" />
             ออกจากระบบ
@@ -260,8 +260,8 @@ export const MyProfilePage: React.FC = () => {
         </aside>
 
         {/* Right Column: Tabs */}
-        <div className="lg:col-span-8 rounded-2xl border border-slate-200 bg-white shadow-2xs overflow-hidden">
-          <div className="flex flex-wrap border-b border-slate-200 bg-slate-50/70">
+        <div className="lg:col-span-8 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xs overflow-hidden">
+          <div className="flex flex-nowrap overflow-x-auto no-scrollbar sm:flex-wrap border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50">
             {[
               { id: 'edit', label: 'แก้ไขข้อมูลส่วนตัว', icon: User },
               { id: 'starred', label: `ผลงานที่บันทึกไว้ (${starredProjects.length})`, icon: Star },
@@ -275,20 +275,20 @@ export const MyProfilePage: React.FC = () => {
                   key={t.id}
                   type="button"
                   onClick={() => switchTab(t.id as ProfileTab)}
-                  className={`inline-flex items-center gap-2 px-4 sm:px-5 py-3.5 text-xs sm:text-sm font-semibold border-b-2 transition-colors cursor-pointer ${
+                  className={`shrink-0 whitespace-nowrap min-h-11 inline-flex items-center gap-2 px-4 sm:px-5 py-3 text-xs sm:text-sm font-semibold border-b-2 transition-colors cursor-pointer ${
                     active
-                      ? 'border-blue-700 bg-white text-blue-700'
-                      : 'border-transparent text-slate-600 hover:text-slate-900'
+                      ? 'border-blue-700 dark:border-sky-400 bg-white dark:bg-slate-900 text-blue-700 dark:text-sky-400'
+                      : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
                   }`}
                 >
-                  <Icon className="h-4 w-4" />
+                  <Icon className="h-4 w-4 shrink-0" />
                   {t.label}
                 </button>
               );
             })}
           </div>
 
-          <div className="p-6">
+          <div className="p-4 sm:p-6">
             {activeTab === 'edit' && (
               <form onSubmit={handleProfileSave} className="space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -377,7 +377,7 @@ export const MyProfilePage: React.FC = () => {
                 <div className="pt-2">
                   <button
                     type="submit"
-                    className="inline-flex items-center gap-2 rounded-xl bg-blue-700 hover:bg-blue-800 px-5 py-2.5 text-sm font-bold text-white shadow-xs transition-colors cursor-pointer"
+                    className="w-full sm:w-auto min-h-11 inline-flex items-center justify-center gap-2 rounded-xl bg-blue-700 hover:bg-blue-800 focus:outline-hidden focus:ring-2 focus:ring-blue-400 px-5 py-2.5 text-sm font-bold text-white shadow-xs transition-colors cursor-pointer"
                   >
                     <Save className="h-4 w-4" />
                     บันทึกการเปลี่ยนแปลง
@@ -444,7 +444,7 @@ export const MyProfilePage: React.FC = () => {
             {activeTab === 'password' && (
               <form onSubmit={handlePasswordSubmit} className="max-w-md space-y-4">
                 {passError && (
-                  <div className="rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-xs sm:text-sm text-rose-700">
+                  <div className="rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 px-3.5 py-2.5 text-xs sm:text-sm text-rose-700 dark:text-rose-300">
                     {passError}
                   </div>
                 )}
@@ -482,7 +482,7 @@ export const MyProfilePage: React.FC = () => {
                 </div>
                 <button
                   type="submit"
-                  className="inline-flex items-center gap-2 rounded-xl bg-blue-700 hover:bg-blue-800 px-5 py-2.5 text-sm font-bold text-white cursor-pointer"
+                  className="w-full sm:w-auto min-h-11 inline-flex items-center justify-center gap-2 rounded-xl bg-blue-700 hover:bg-blue-800 focus:outline-hidden focus:ring-2 focus:ring-blue-400 px-5 py-2.5 text-sm font-bold text-white cursor-pointer"
                 >
                   <KeyRound className="h-4 w-4" />
                   อัปเดตรหัสผ่าน

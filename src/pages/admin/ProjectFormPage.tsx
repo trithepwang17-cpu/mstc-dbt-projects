@@ -197,7 +197,7 @@ export const ProjectFormPage: React.FC = () => {
 
       <div className="space-y-6">
         {/* Basic Info */}
-        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs space-y-4">
+        <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-6 shadow-2xs space-y-4">
           <h2 className="text-base font-bold text-slate-900 border-b border-slate-100 pb-2">1. ข้อมูลพื้นฐานโครงงาน</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
@@ -324,7 +324,7 @@ export const ProjectFormPage: React.FC = () => {
         </section>
 
         {/* Detailed Content */}
-        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs space-y-4">
+        <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-6 shadow-2xs space-y-4">
           <h2 className="text-base font-bold text-slate-900 border-b border-slate-100 pb-2">2. เนื้อหาเชิงวิชาการ</h2>
           <div>
             <label className="block text-xs font-bold text-slate-700 mb-1">บทคัดย่อ (Abstract)</label>
@@ -379,7 +379,7 @@ export const ProjectFormPage: React.FC = () => {
         </section>
 
         {/* Authors */}
-        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs space-y-4">
+        <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-6 shadow-2xs space-y-4">
           <h2 className="text-base font-bold text-slate-900 border-b border-slate-100 pb-2">3. คณะผู้จัดทำโครงงาน</h2>
           <div className="flex flex-wrap gap-2">
             {authors.map((a) => {
@@ -439,7 +439,7 @@ export const ProjectFormPage: React.FC = () => {
         </section>
 
         {/* Cover, Gallery & Attachments */}
-        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs space-y-5">
+        <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-6 shadow-2xs space-y-5">
           <h2 className="text-base font-bold text-slate-900 border-b border-slate-100 pb-2">
             4. ภาพปก แกลเลอรี และไฟล์เอกสารแนบ
           </h2>
@@ -493,23 +493,24 @@ export const ProjectFormPage: React.FC = () => {
 
             <div className="space-y-2.5">
               <label className="block text-xs font-bold text-slate-700">แกลเลอรีภาพประกอบ ({gallery.length})</label>
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                 {gallery.map((img, i) => (
-                  <div key={i} className="relative aspect-video rounded-lg overflow-hidden border border-slate-200">
-                    <img src={img} alt="" className="h-full w-full object-cover" />
+                  <div key={i} className="relative aspect-video rounded-lg overflow-hidden border border-slate-200 dark:border-slate-700">
+                    <img src={img} alt={`ภาพประกอบ ${i + 1}`} className="h-full w-full object-cover" />
                     <button
                       type="button"
                       onClick={() => setGallery((prev) => prev.filter((_, idx) => idx !== i))}
-                      className="absolute top-1 right-1 rounded-full bg-rose-600 p-1 text-white"
+                      aria-label={`ลบภาพประกอบ ${i + 1}`}
+                      className="absolute top-1.5 right-1.5 flex h-9 w-9 items-center justify-center rounded-full bg-rose-600/95 hover:bg-rose-700 text-white shadow-sm cursor-pointer focus:outline-hidden focus:ring-2 focus:ring-white"
                     >
-                      <Trash2 className="h-3 w-3" />
+                      <Trash2 className="h-4 w-4" />
                     </button>
                   </div>
                 ))}
                 <button
                   type="button"
                   onClick={() => galleryInputRef.current?.click()}
-                  className="aspect-video rounded-lg border-2 border-dashed border-slate-300 flex flex-col items-center justify-center text-xs text-slate-500 hover:border-blue-400 hover:text-blue-700 cursor-pointer"
+                  className="aspect-video rounded-lg border-2 border-dashed border-slate-300 dark:border-slate-700 flex flex-col items-center justify-center text-xs text-slate-500 dark:text-slate-400 hover:border-blue-400 hover:text-blue-700 dark:hover:text-sky-400 cursor-pointer"
                 >
                   <ImagePlus className="h-5 w-5 mb-1" />
                   เพิ่มภาพ
@@ -580,7 +581,7 @@ export const ProjectFormPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setAttachments((prev) => prev.filter((a) => a.id !== att.id))}
-                      className="text-rose-600 hover:underline cursor-pointer"
+                      className="min-h-9 shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer"
                     >
                       ลบ
                     </button>
@@ -592,11 +593,11 @@ export const ProjectFormPage: React.FC = () => {
         </section>
 
         {/* Action Buttons */}
-        <div className="flex flex-wrap items-center justify-end gap-3">
+        <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-end gap-2.5 sm:gap-3">
           <button
             type="button"
             onClick={() => handleSave('draft')}
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-50 cursor-pointer"
+            className="min-h-11 inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-5 py-2.5 text-sm font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
           >
             <Save className="h-4 w-4" />
             บันทึกเป็นฉบับร่าง
@@ -604,7 +605,7 @@ export const ProjectFormPage: React.FC = () => {
           <button
             type="button"
             onClick={() => handleSave('pending')}
-            className="inline-flex items-center gap-2 rounded-xl bg-amber-500 hover:bg-amber-600 px-5 py-2.5 text-sm font-bold text-slate-950 shadow-xs cursor-pointer"
+            className="min-h-11 inline-flex items-center justify-center gap-2 rounded-xl bg-amber-500 hover:bg-amber-600 px-5 py-2.5 text-sm font-bold text-slate-950 shadow-xs cursor-pointer"
           >
             <Send className="h-4 w-4" />
             ส่งสถานะรออนุมัติ
@@ -612,7 +613,7 @@ export const ProjectFormPage: React.FC = () => {
           <button
             type="button"
             onClick={() => handleSave('published')}
-            className="inline-flex items-center gap-2 rounded-xl bg-blue-700 hover:bg-blue-800 px-5 py-2.5 text-sm font-bold text-white shadow-xs cursor-pointer"
+            className="min-h-11 inline-flex items-center justify-center gap-2 rounded-xl bg-blue-700 hover:bg-blue-800 px-5 py-2.5 text-sm font-bold text-white shadow-xs cursor-pointer"
           >
             <Save className="h-4 w-4" />
             บันทึกและเผยแพร่ทันที

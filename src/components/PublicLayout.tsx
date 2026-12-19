@@ -257,12 +257,14 @@ export const PublicLayout: React.FC = () => {
             </nav>
 
             {/* Account & Options Popover + Theme Toggle + Mobile Toggle */}
-            <div className="flex items-center gap-2 shrink-0" ref={popoverRef}>
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0" ref={popoverRef}>
               <div className="relative">
                 <button
                   type="button"
                   onClick={() => setPopoverOpen((prev) => !prev)}
-                  className="inline-flex items-center gap-2 rounded-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 pl-2 pr-3 py-1.5 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:border-blue-400 hover:bg-slate-50 dark:hover:bg-slate-700/80 transition-colors cursor-pointer"
+                  className="inline-flex min-h-10 items-center gap-1.5 sm:gap-2 rounded-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 pl-1.5 pr-2 sm:pl-2 sm:pr-3 py-1.5 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:border-blue-400 hover:bg-slate-50 dark:hover:bg-slate-700/80 transition-colors cursor-pointer"
+                  aria-expanded={popoverOpen}
+                  aria-label="บัญชีและเมนูผู้ใช้"
                 >
                   {currentStudent?.avatarUrl ? (
                     <img
@@ -282,7 +284,7 @@ export const PublicLayout: React.FC = () => {
                 </button>
 
                 {popoverOpen && (
-                  <div className="absolute right-0 mt-2 w-72 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xl py-2 z-50">
+                  <div className="absolute right-0 mt-2 w-[min(18rem,calc(100vw-1.5rem))] rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xl py-2 z-50">
                     {/* Student status section */}
                     <div className="px-4 py-2.5 border-b border-slate-100 dark:border-slate-800">
                       {currentStudent ? (
@@ -402,7 +404,8 @@ export const PublicLayout: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen((prev) => !prev)}
-                className="lg:hidden inline-flex items-center justify-center rounded-xl border border-slate-300 dark:border-slate-700 p-2 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                className="lg:hidden inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                aria-expanded={mobileMenuOpen}
                 aria-label="เปิดเมนูนำทาง"
               >
                 {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -412,37 +415,39 @@ export const PublicLayout: React.FC = () => {
 
           {/* Mobile Menu Drawer */}
           {mobileMenuOpen && (
-            <div className="lg:hidden border-t border-slate-200 dark:border-slate-800 py-3 space-y-3">
+            <div className="lg:hidden border-t border-slate-200 dark:border-slate-800 py-3 space-y-3 max-h-[calc(100dvh-4.5rem)] overflow-y-auto overscroll-contain">
               <form onSubmit={handleDockedSearchSubmit} className="relative">
-                <Search className="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Search className="h-4 w-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="search"
                   value={dockedQuery}
                   onChange={(e) => setDockedQuery(e.target.value)}
                   placeholder="What project are you looking for?"
-                  className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 pl-9 pr-4 py-2 text-sm text-slate-900 dark:text-slate-100 focus:bg-white dark:focus:bg-slate-900 focus:border-blue-600 outline-hidden"
+                  className="w-full min-h-11 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 pl-10 pr-4 py-2.5 text-sm text-slate-900 dark:text-slate-100 focus:bg-white dark:focus:bg-slate-900 focus:border-blue-600 focus:ring-2 focus:ring-blue-100 dark:focus:ring-blue-900/40 outline-hidden"
                 />
               </form>
-              <div className="grid grid-cols-2 gap-1.5">
+              <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-1.5">
                 {navItems.map((item) => {
                   const Icon = item.icon;
                   return (
                     <Link
                       key={item.label}
                       to={item.to}
-                      className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-blue-50 dark:hover:bg-slate-800 hover:text-blue-700 dark:hover:text-sky-300"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="flex min-h-11 items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-blue-50 dark:hover:bg-slate-800 hover:text-blue-700 dark:hover:text-sky-300"
                     >
-                      <Icon className="h-4 w-4 text-blue-600 dark:text-sky-400" />
-                      {item.label}
+                      <Icon className="h-4 w-4 text-blue-600 dark:text-sky-400 shrink-0" />
+                      <span className="truncate">{item.label}</span>
                     </Link>
                   );
                 })}
                 <Link
                   to={currentStaff ? '/admin' : '/staff/login'}
-                  className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold text-teal-700 dark:text-teal-300 bg-teal-50/70 dark:bg-teal-950/50"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex min-h-11 items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-teal-700 dark:text-teal-300 bg-teal-50/70 dark:bg-teal-950/50"
                 >
-                  <ShieldCheck className="h-4 w-4 text-teal-600 dark:text-teal-400" />
-                  ระบบเจ้าหน้าที่
+                  <ShieldCheck className="h-4 w-4 text-teal-600 dark:text-teal-400 shrink-0" />
+                  <span className="truncate">ระบบเจ้าหน้าที่</span>
                 </Link>
               </div>
             </div>

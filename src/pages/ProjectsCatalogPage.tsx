@@ -11,6 +11,7 @@ import {
   RotateCcw,
   Search,
   SlidersHorizontal,
+  X,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { api, ApiError, type PaginatedProjects } from '../api';
@@ -226,22 +227,22 @@ export const ProjectsCatalogPage: React.FC = () => {
   ].filter(Boolean).length;
 
   return (
-    <div className="w-full px-4 sm:px-6 lg:px-10 xl:px-12 py-8 sm:py-10 space-y-6">
+    <div className="w-full px-3 sm:px-6 lg:px-10 xl:px-12 py-5 sm:py-10 space-y-5 sm:space-y-6">
       {/* Header Banner */}
-      <div className="rounded-2xl bg-gradient-to-r from-[#0f294a] to-[#1e3a8a] p-6 sm:p-8 text-white shadow-md">
-        <h1 className="text-2xl sm:text-3xl font-extrabold">
+      <div className="rounded-2xl bg-gradient-to-r from-[#0f294a] to-[#1e3a8a] p-4 sm:p-8 text-white shadow-md">
+        <h1 className="text-xl sm:text-3xl font-extrabold">
           {showCategoryShowcase ? 'หมวดหมู่และคลังผลงานโครงงาน' : 'ฐานข้อมูลโครงงานต่างๆทั้งหมด'}
         </h1>
-        <p className="mt-1.5 text-sm text-sky-100 max-w-2xl">
+        <p className="mt-1.5 text-xs sm:text-sm text-sky-100 max-w-2xl">
           สืบค้นผลงานจากชื่อเรื่อง รหัสโครงงาน ผู้จัดทำ เทคโนโลยี หรือกรองแบบผสานตามประเภท หมวดหมู่ ชั้นปี และปีการศึกษา
         </p>
 
         {/* Category Pills Strip */}
-        <div className="mt-5 flex flex-wrap gap-2">
+        <div className="mt-4 sm:mt-5 flex flex-nowrap sm:flex-wrap gap-2 overflow-x-auto no-scrollbar pb-1">
           <button
             type="button"
             onClick={() => updateFilter(setSelectedCategory, 'all')}
-            className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+            className={`shrink-0 inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold transition-colors cursor-pointer ${
               selectedCategory === 'all'
                 ? 'bg-white text-slate-900 shadow-xs'
                 : 'bg-white/15 text-white hover:bg-white/25'
@@ -260,7 +261,7 @@ export const ProjectsCatalogPage: React.FC = () => {
                   key={cat.id}
                   type="button"
                   onClick={() => updateFilter(setSelectedCategory, active ? 'all' : cat.id)}
-                  className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                  className={`shrink-0 inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold transition-colors cursor-pointer ${
                     active ? 'bg-amber-400 text-slate-950 shadow-xs' : 'bg-white/15 text-white hover:bg-white/25'
                   }`}
                 >
@@ -434,6 +435,80 @@ export const ProjectsCatalogPage: React.FC = () => {
           </div>
         </div>
 
+        {/* Active Filter Chips */}
+        {hasActiveFilter && (
+          <div className="flex flex-wrap items-center gap-2">
+            {query.trim() !== '' && (
+              <button
+                type="button"
+                onClick={() => updateFilter(setQuery, '')}
+                className="inline-flex min-h-8 items-center gap-1.5 rounded-full bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 px-3 py-1 text-xs font-semibold text-blue-800 dark:text-sky-300 cursor-pointer"
+              >
+                คำค้น: {query.trim()}
+                <X className="h-3.5 w-3.5" />
+              </button>
+            )}
+            {selectedCategory !== 'all' && (
+              <button
+                type="button"
+                onClick={() => updateFilter(setSelectedCategory, 'all')}
+                className="inline-flex min-h-8 items-center gap-1.5 rounded-full bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 px-3 py-1 text-xs font-semibold text-blue-800 dark:text-sky-300 cursor-pointer"
+              >
+                หมวดหมู่: {categories.find((c) => c.id === selectedCategory)?.name ?? selectedCategory}
+                <X className="h-3.5 w-3.5" />
+              </button>
+            )}
+            {selectedType !== 'all' && (
+              <button
+                type="button"
+                onClick={() => updateFilter(setSelectedType, 'all')}
+                className="inline-flex min-h-8 items-center gap-1.5 rounded-full bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 px-3 py-1 text-xs font-semibold text-blue-800 dark:text-sky-300 cursor-pointer"
+              >
+                ประเภท: {selectedType}
+                <X className="h-3.5 w-3.5" />
+              </button>
+            )}
+            {selectedLevel !== 'all' && (
+              <button
+                type="button"
+                onClick={() => updateFilter(setSelectedLevel, 'all')}
+                className="inline-flex min-h-8 items-center gap-1.5 rounded-full bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 px-3 py-1 text-xs font-semibold text-blue-800 dark:text-sky-300 cursor-pointer"
+              >
+                ระดับ: {selectedLevel}
+                <X className="h-3.5 w-3.5" />
+              </button>
+            )}
+            {selectedYear !== 'all' && (
+              <button
+                type="button"
+                onClick={() => updateFilter(setSelectedYear, 'all')}
+                className="inline-flex min-h-8 items-center gap-1.5 rounded-full bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 px-3 py-1 text-xs font-semibold text-blue-800 dark:text-sky-300 cursor-pointer"
+              >
+                ปี: {selectedYear}
+                <X className="h-3.5 w-3.5" />
+              </button>
+            )}
+            {selectedTech !== 'all' && (
+              <button
+                type="button"
+                onClick={() => updateFilter(setSelectedTech, 'all')}
+                className="inline-flex min-h-8 items-center gap-1.5 rounded-full bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 px-3 py-1 text-xs font-semibold text-blue-800 dark:text-sky-300 cursor-pointer"
+              >
+                เทคโนโลยี: {selectedTech}
+                <X className="h-3.5 w-3.5" />
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="inline-flex min-h-8 items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              ล้างทั้งหมด
+            </button>
+          </div>
+        )}
+
         {/* Results Count (below Filter Bar, above Cards) */}
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-sm text-slate-600 dark:text-slate-400">
@@ -517,18 +592,18 @@ export const ProjectsCatalogPage: React.FC = () => {
                 <strong className="text-slate-900 dark:text-white">{totalPages}</strong> (ทั้งหมด {totalItems} รายการ)
               </p>
 
-              <div className="flex items-center gap-1.5">
+              <div className="flex flex-wrap items-center justify-center gap-1.5 w-full sm:w-auto">
                 <button
                   type="button"
                   onClick={() => goToPage(currentPage - 1)}
                   disabled={currentPage <= 1}
-                  className="inline-flex items-center gap-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-40 disabled:pointer-events-none cursor-pointer"
+                  className="inline-flex min-h-10 items-center gap-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-40 disabled:pointer-events-none cursor-pointer"
                 >
                   <ChevronLeft className="h-4 w-4" />
                   ก่อนหน้า
                 </button>
 
-                <div className="flex items-center gap-1">
+                <div className="flex flex-wrap items-center justify-center gap-1">
                   {paginationNumbers.map((item, idx) =>
                     item === 'ellipsis' ? (
                       <span key={`e-${idx}`} className="px-2 text-sm text-slate-400">
@@ -540,7 +615,7 @@ export const ProjectsCatalogPage: React.FC = () => {
                         type="button"
                         onClick={() => goToPage(item)}
                         aria-current={item === currentPage ? 'page' : undefined}
-                        className={`h-9 min-w-9 rounded-xl px-2.5 text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
+                        className={`h-10 min-w-10 rounded-xl px-3 text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
                           item === currentPage
                             ? 'bg-blue-700 text-white shadow-xs'
                             : 'border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
@@ -556,7 +631,7 @@ export const ProjectsCatalogPage: React.FC = () => {
                   type="button"
                   onClick={() => goToPage(currentPage + 1)}
                   disabled={currentPage >= totalPages}
-                  className="inline-flex items-center gap-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-40 disabled:pointer-events-none cursor-pointer"
+                  className="inline-flex min-h-10 items-center gap-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-40 disabled:pointer-events-none cursor-pointer"
                 >
                   ถัดไป
                   <ChevronRight className="h-4 w-4" />
