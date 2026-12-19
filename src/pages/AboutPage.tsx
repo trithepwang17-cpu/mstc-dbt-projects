@@ -57,13 +57,15 @@ export const AboutPage: React.FC = () => {
   return (
     <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-10 space-y-12">
       {/* Hero Banner */}
-      <section className="rounded-3xl bg-gradient-to-br from-[#0f294a] via-[#1e3a8a] to-[#0f766e] p-8 sm:p-12 text-white shadow-lg">
-        <div className="flex items-center gap-3 mb-5">
+      <section className="rounded-3xl bg-gradient-to-br from-[#0f294a] via-[#1e3a8a] to-[#0f766e] p-5 sm:p-12 text-white shadow-lg">
+        <div className="flex items-center justify-center sm:justify-start gap-3 mb-4 sm:mb-5">
           <MstcLogo className="h-12 w-12" />
           <DbtLogo className="h-12 w-12" />
         </div>
-        <h1 className="text-2xl sm:text-4xl font-extrabold leading-tight max-w-3xl">
-          เกี่ยวกับเว็บไซต์ฐานข้อมูลโครงงาน สาขาเทคโนโลยีธุรกิจดิจิทัล วิทยาลัยเทคนิคแม่สอด
+        <h1 className="text-[clamp(12px,4vw,18px)] sm:text-4xl font-extrabold leading-snug max-w-3xl">
+          <span className="block whitespace-nowrap">เกี่ยวกับเว็บไซต์ฐานข้อมูลโครงงาน</span>
+          <span className="block sm:inline">สาขาเทคโนโลยีธุรกิจดิจิทัล</span>
+          <span className="block sm:inline"> วิทยาลัยเทคนิคแม่สอด</span>
         </h1>
         <p className="mt-4 text-sm sm:text-base text-sky-100 max-w-3xl leading-relaxed">
           แพลตฟอร์มคลังจัดเก็บ สืบค้น และเผยแพร่ข้อมูลโครงงาน สิ่งประดิษฐ์ และนวัตกรรมดิจิทัลของนักเรียน นักศึกษา
@@ -78,7 +80,7 @@ export const AboutPage: React.FC = () => {
             <BookOpen className="h-4 w-4" />
             ที่มาและความสำคัญ
           </div>
-          <h2 className="text-xl font-bold text-slate-900">ยกระดับคลังความรู้โครงงานสู่ระบบดิจิทัล</h2>
+          <h2 className="text-base sm:text-xl font-bold leading-snug text-slate-900">ยกระดับคลังความรู้โครงงานสู่ระบบดิจิทัล</h2>
           <p className="text-sm text-slate-700 leading-relaxed">
             ในแต่ละปีการศึกษา นักเรียนและนักศึกษาสาขาเทคโนโลยีธุรกิจดิจิทัล วิทยาลัยเทคนิคแม่สอด
             ได้สร้างสรรค์โครงงานวิชาชีพ สิ่งประดิษฐ์ และนวัตกรรมดิจิทัลจำนวนมาก เว็บไซต์นี้จึงถูกพัฒนาขึ้นเพื่อรวบรวมข้อมูลโครงงาน
@@ -158,7 +160,7 @@ export const AboutPage: React.FC = () => {
             <Link
               key={c.no}
               to={`/authors/${c.authorId}`}
-              className="group rounded-2xl border border-slate-200 bg-slate-50/70 hover:bg-blue-50/50 hover:border-blue-300 p-5 transition-all"
+              className="group rounded-2xl border border-slate-200 bg-slate-50/70 hover:bg-blue-50/50 hover:border-blue-300 p-5 transition-[background-color,border-color]"
             >
               <div className="flex items-center gap-3.5">
                 <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#0f294a] to-blue-600 text-base font-extrabold text-white shadow-xs">

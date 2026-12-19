@@ -5,7 +5,6 @@ import { ThemeProvider } from './context/ThemeContext';
 import { PublicLayout } from './components/PublicLayout';
 import { AdminLayout } from './components/AdminLayout';
 import { AuthGateModal } from './components/AuthGateModal';
-import { QuickViewModal } from './components/QuickViewModal';
 import { ToastContainer } from './components/ToastContainer';
 
 import { HomePage } from './pages/HomePage';
@@ -62,7 +61,6 @@ export const App: React.FC = () => {
         </Routes>
 
         <AuthGateModal />
-        <QuickViewModal />
         <ToastContainer />
       </BrowserRouter>
     </AppProvider>

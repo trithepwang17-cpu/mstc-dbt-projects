@@ -279,6 +279,8 @@ export const ProjectsCatalogPage: React.FC = () => {
           <Search className="h-4 w-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="search"
+            name="q"
+            aria-label="ค้นหาผลงาน"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="What project are you looking for?"
@@ -531,7 +533,7 @@ export const ProjectsCatalogPage: React.FC = () => {
 
       {/* Results Grid (4 cards per row on desktop) */}
       {loading && !data ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+        <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-5">
           {Array.from({ length: 8 }).map((_, idx) => (
             <div
               key={idx}
@@ -576,7 +578,7 @@ export const ProjectsCatalogPage: React.FC = () => {
         </div>
       ) : (
         <div className="space-y-8">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+          <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-5">
             {pageItems.map((project) => (
               <ProjectCard key={project.id} project={project} />
             ))}

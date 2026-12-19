@@ -293,9 +293,12 @@ export const MyProfilePage: React.FC = () => {
               <form onSubmit={handleProfileSave} className="space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="sm:col-span-2">
-                    <label className="block text-xs font-bold text-slate-700 mb-1.5">ชื่อ - นามสกุล</label>
+                    <label htmlFor="profile-name" className="block text-xs font-bold text-slate-700 mb-1.5">ชื่อ - นามสกุล</label>
                     <input
+                      id="profile-name"
+                      name="name"
                       type="text"
+                      autoComplete="name"
                       required
                       value={name}
                       onChange={(e) => setName(e.target.value)}
@@ -303,8 +306,10 @@ export const MyProfilePage: React.FC = () => {
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1.5">ระดับชั้น</label>
+                    <label htmlFor="profile-level" className="block text-xs font-bold text-slate-700 mb-1.5">ระดับชั้น</label>
                     <select
+                      id="profile-level"
+                      name="level"
                       value={level}
                       onChange={(e) => setLevel(e.target.value as EducationLevel)}
                       className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:border-blue-600 outline-hidden"
@@ -314,8 +319,10 @@ export const MyProfilePage: React.FC = () => {
                     </select>
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1.5">ห้องเรียน</label>
+                    <label htmlFor="profile-classroom" className="block text-xs font-bold text-slate-700 mb-1.5">ห้องเรียน</label>
                     <input
+                      id="profile-classroom"
+                      name="classroom"
                       type="text"
                       required
                       value={classroom}
@@ -324,8 +331,10 @@ export const MyProfilePage: React.FC = () => {
                     />
                   </div>
                   <div className="sm:col-span-2">
-                    <label className="block text-xs font-bold text-slate-700 mb-1.5">แนะนำตัว / ความสนใจ</label>
+                    <label htmlFor="profile-bio" className="block text-xs font-bold text-slate-700 mb-1.5">แนะนำตัว / ความสนใจ</label>
                     <textarea
+                      id="profile-bio"
+                      name="bio"
                       rows={3}
                       value={bio}
                       onChange={(e) => setBio(e.target.value)}
@@ -333,8 +342,10 @@ export const MyProfilePage: React.FC = () => {
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1.5">Facebook</label>
+                    <label htmlFor="profile-facebook" className="block text-xs font-bold text-slate-700 mb-1.5">Facebook</label>
                     <input
+                      id="profile-facebook"
+                      name="facebook"
                       type="text"
                       value={facebook}
                       onChange={(e) => setFacebook(e.target.value)}
@@ -343,8 +354,10 @@ export const MyProfilePage: React.FC = () => {
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1.5">LINE ID</label>
+                    <label htmlFor="profile-line" className="block text-xs font-bold text-slate-700 mb-1.5">LINE ID</label>
                     <input
+                      id="profile-line"
+                      name="line"
                       type="text"
                       value={line}
                       onChange={(e) => setLine(e.target.value)}
@@ -353,8 +366,10 @@ export const MyProfilePage: React.FC = () => {
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1.5">GitHub</label>
+                    <label htmlFor="profile-github" className="block text-xs font-bold text-slate-700 mb-1.5">GitHub</label>
                     <input
+                      id="profile-github"
+                      name="github"
                       type="text"
                       value={github}
                       onChange={(e) => setGithub(e.target.value)}
@@ -363,9 +378,12 @@ export const MyProfilePage: React.FC = () => {
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1.5">ลิงก์พอร์ตโฟลิโอ</label>
+                    <label htmlFor="profile-portfolio" className="block text-xs font-bold text-slate-700 mb-1.5">ลิงก์พอร์ตโฟลิโอ</label>
                     <input
-                      type="text"
+                      id="profile-portfolio"
+                      name="portfolio"
+                      type="url"
+                      autoComplete="url"
                       value={portfolio}
                       onChange={(e) => setPortfolio(e.target.value)}
                       placeholder="https://..."
@@ -403,7 +421,7 @@ export const MyProfilePage: React.FC = () => {
                     </Link>
                   </div>
                 ) : (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="grid grid-cols-2 gap-2.5 sm:gap-4">
                     {starredProjects.map((proj) => (
                       <div key={proj.id} className="space-y-2">
                         <ProjectCard project={proj} compact />
@@ -432,7 +450,7 @@ export const MyProfilePage: React.FC = () => {
                     </p>
                   </div>
                 ) : (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="grid grid-cols-2 gap-2.5 sm:gap-4">
                     {coauthoredProjects.map((proj) => (
                       <ProjectCard key={proj.id} project={proj} compact />
                     ))}
@@ -449,9 +467,12 @@ export const MyProfilePage: React.FC = () => {
                   </div>
                 )}
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1.5">รหัสผ่านปัจจุบัน</label>
+                  <label htmlFor="profile-old-password" className="block text-xs font-bold text-slate-700 mb-1.5">รหัสผ่านปัจจุบัน</label>
                   <input
+                    id="profile-old-password"
+                    name="oldPassword"
                     type="password"
+                    autoComplete="current-password"
                     required
                     value={oldPassword}
                     onChange={(e) => setOldPassword(e.target.value)}
@@ -459,9 +480,12 @@ export const MyProfilePage: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1.5">รหัสผ่านใหม่</label>
+                  <label htmlFor="profile-new-password" className="block text-xs font-bold text-slate-700 mb-1.5">รหัสผ่านใหม่</label>
                   <input
+                    id="profile-new-password"
+                    name="newPassword"
                     type="password"
+                    autoComplete="new-password"
                     required
                     minLength={4}
                     value={newPassword}
@@ -470,9 +494,12 @@ export const MyProfilePage: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1.5">ยืนยันรหัสผ่านใหม่</label>
+                  <label htmlFor="profile-confirm-password" className="block text-xs font-bold text-slate-700 mb-1.5">ยืนยันรหัสผ่านใหม่</label>
                   <input
+                    id="profile-confirm-password"
+                    name="confirmPassword"
                     type="password"
+                    autoComplete="new-password"
                     required
                     minLength={4}
                     value={confirmPassword}

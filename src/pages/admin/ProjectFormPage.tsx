@@ -201,8 +201,10 @@ export const ProjectFormPage: React.FC = () => {
           <h2 className="text-base font-bold text-slate-900 border-b border-slate-100 pb-2">1. ข้อมูลพื้นฐานโครงงาน</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">รหัสโครงงาน *</label>
+              <label htmlFor="project-code" className="block text-xs font-bold text-slate-700 mb-1">รหัสโครงงาน *</label>
               <input
+                id="project-code"
+                name="projectCode"
                 type="text"
                 value={projectCode}
                 onChange={(e) => setProjectCode(e.target.value)}
@@ -210,8 +212,10 @@ export const ProjectFormPage: React.FC = () => {
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">ปีการศึกษา</label>
+              <label htmlFor="project-academic-year" className="block text-xs font-bold text-slate-700 mb-1">ปีการศึกษา</label>
               <input
+                id="project-academic-year"
+                name="academicYear"
                 type="text"
                 value={academicYear}
                 onChange={(e) => setAcademicYear(e.target.value)}
@@ -219,8 +223,10 @@ export const ProjectFormPage: React.FC = () => {
               />
             </div>
             <div className="sm:col-span-2">
-              <label className="block text-xs font-bold text-slate-700 mb-1">ชื่อโครงงาน *</label>
+              <label htmlFor="project-title" className="block text-xs font-bold text-slate-700 mb-1">ชื่อโครงงาน *</label>
               <input
+                id="project-title"
+                name="title"
                 type="text"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
@@ -229,8 +235,10 @@ export const ProjectFormPage: React.FC = () => {
               />
             </div>
             <div className="sm:col-span-2">
-              <label className="block text-xs font-bold text-slate-700 mb-1">คำอธิบายย่อ (Subtitle)</label>
+              <label htmlFor="project-subtitle" className="block text-xs font-bold text-slate-700 mb-1">คำอธิบายย่อ (Subtitle)</label>
               <input
+                id="project-subtitle"
+                name="subtitle"
                 type="text"
                 value={subtitle}
                 onChange={(e) => setSubtitle(e.target.value)}
@@ -239,8 +247,10 @@ export const ProjectFormPage: React.FC = () => {
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">ประเภทผลงาน</label>
+              <label htmlFor="project-type" className="block text-xs font-bold text-slate-700 mb-1">ประเภทผลงาน</label>
               <select
+                id="project-type"
+                name="type"
                 value={type}
                 onChange={(e) => setType(e.target.value)}
                 className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm bg-white outline-hidden"
@@ -253,8 +263,10 @@ export const ProjectFormPage: React.FC = () => {
               </select>
             </div>
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">หมวดหมู่</label>
+              <label htmlFor="project-category" className="block text-xs font-bold text-slate-700 mb-1">หมวดหมู่</label>
               <select
+                id="project-category"
+                name="categoryId"
                 value={categoryId}
                 onChange={(e) => setCategoryId(e.target.value)}
                 className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm bg-white outline-hidden"
@@ -267,8 +279,10 @@ export const ProjectFormPage: React.FC = () => {
               </select>
             </div>
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">แผนกวิชา / สาขา</label>
+              <label htmlFor="project-department" className="block text-xs font-bold text-slate-700 mb-1">แผนกวิชา / สาขา</label>
               <select
+                id="project-department"
+                name="departmentName"
                 value={departmentName}
                 onChange={(e) => setDepartmentName(e.target.value)}
                 className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm bg-white outline-hidden"
@@ -281,8 +295,10 @@ export const ProjectFormPage: React.FC = () => {
               </select>
             </div>
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">ระดับชั้น</label>
+              <label htmlFor="project-level" className="block text-xs font-bold text-slate-700 mb-1">ระดับชั้น</label>
               <select
+                id="project-level"
+                name="level"
                 value={level}
                 onChange={(e) => setLevel(e.target.value as EducationLevel)}
                 className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm bg-white outline-hidden"
@@ -292,8 +308,10 @@ export const ProjectFormPage: React.FC = () => {
               </select>
             </div>
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">อาจารย์ที่ปรึกษา</label>
+              <label htmlFor="project-advisor" className="block text-xs font-bold text-slate-700 mb-1">อาจารย์ที่ปรึกษา</label>
               <input
+                id="project-advisor"
+                name="advisor"
                 type="text"
                 value={advisor}
                 onChange={(e) => setAdvisor(e.target.value)}
@@ -301,8 +319,10 @@ export const ProjectFormPage: React.FC = () => {
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">เทคโนโลยีที่ใช้ (คั่นด้วยลูกน้ำ ,)</label>
+              <label htmlFor="project-tech" className="block text-xs font-bold text-slate-700 mb-1">เทคโนโลยีที่ใช้ (คั่นด้วยลูกน้ำ ,)</label>
               <input
+                id="project-tech"
+                name="techInput"
                 type="text"
                 value={techInput}
                 onChange={(e) => setTechInput(e.target.value)}
@@ -327,8 +347,10 @@ export const ProjectFormPage: React.FC = () => {
         <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-6 shadow-2xs space-y-4">
           <h2 className="text-base font-bold text-slate-900 border-b border-slate-100 pb-2">2. เนื้อหาเชิงวิชาการ</h2>
           <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1">บทคัดย่อ (Abstract)</label>
+            <label htmlFor="project-abstract" className="block text-xs font-bold text-slate-700 mb-1">บทคัดย่อ (Abstract)</label>
             <textarea
+              id="project-abstract"
+              name="abstract"
               rows={4}
               value={abstract}
               onChange={(e) => setAbstract(e.target.value)}
@@ -336,8 +358,10 @@ export const ProjectFormPage: React.FC = () => {
             />
           </div>
           <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1">ที่มาและความสำคัญ</label>
+            <label htmlFor="project-background" className="block text-xs font-bold text-slate-700 mb-1">ที่มาและความสำคัญ</label>
             <textarea
+              id="project-background"
+              name="background"
               rows={3}
               value={background}
               onChange={(e) => setBackground(e.target.value)}
@@ -346,8 +370,10 @@ export const ProjectFormPage: React.FC = () => {
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">วัตถุประสงค์ (บรรทัดละ 1 ข้อ)</label>
+              <label htmlFor="project-objectives" className="block text-xs font-bold text-slate-700 mb-1">วัตถุประสงค์ (บรรทัดละ 1 ข้อ)</label>
               <textarea
+                id="project-objectives"
+                name="objectives"
                 rows={4}
                 value={objectivesText}
                 onChange={(e) => setObjectivesText(e.target.value)}
@@ -356,8 +382,10 @@ export const ProjectFormPage: React.FC = () => {
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">วิธีดำเนินงาน (บรรทัดละ 1 ขั้น)</label>
+              <label htmlFor="project-methodology" className="block text-xs font-bold text-slate-700 mb-1">วิธีดำเนินงาน (บรรทัดละ 1 ขั้น)</label>
               <textarea
+                id="project-methodology"
+                name="methodology"
                 rows={4}
                 value={methodologyText}
                 onChange={(e) => setMethodologyText(e.target.value)}
@@ -366,8 +394,10 @@ export const ProjectFormPage: React.FC = () => {
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">ประโยชน์ที่ได้รับ (บรรทัดละ 1 ข้อ)</label>
+              <label htmlFor="project-benefits" className="block text-xs font-bold text-slate-700 mb-1">ประโยชน์ที่ได้รับ (บรรทัดละ 1 ข้อ)</label>
               <textarea
+                id="project-benefits"
+                name="benefits"
                 rows={4}
                 value={benefitsText}
                 onChange={(e) => setBenefitsText(e.target.value)}

@@ -181,7 +181,7 @@ export const ProjectDetailPage: React.FC = () => {
                     key={index}
                     type="button"
                     onClick={() => setActiveImage(imgUrl)}
-                    className={`relative h-16 w-28 shrink-0 overflow-hidden rounded-lg border-2 transition-all cursor-pointer ${
+                    className={`relative h-16 w-28 shrink-0 overflow-hidden rounded-lg border-2 transition-[border-color,opacity] cursor-pointer ${
                       (activeImage || project.coverImage) === imgUrl
                         ? 'border-blue-600 ring-2 ring-blue-200'
                         : 'border-slate-200 opacity-75 hover:opacity-100'

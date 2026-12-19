@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
+  BarChart3,
+  Camera,
   ChevronDown,
   FolderKanban,
   GraduationCap,
@@ -37,8 +39,13 @@ export const PublicLayout: React.FC = () => {
   const [projectsMenuOpen, setProjectsMenuOpen] = useState(false);
   const [popoverOpen, setPopoverOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [fabOpen, setFabOpen] = useState(false);
   const popoverRef = useRef<HTMLDivElement>(null);
   const projectsMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (location.hash === '#stats') requestAnimationFrame(() => document.getElementById('stats')?.scrollIntoView());
+  }, [location.pathname, location.hash]);
 
   useEffect(() => {
     setProjectsMenuOpen(false);
@@ -101,8 +108,9 @@ export const PublicLayout: React.FC = () => {
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors">
+      <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:bg-blue-700 focus:text-white focus:p-3">ข้ามไปยังเนื้อหาหลัก</a>
       {/* Header */}
-      <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/95 dark:border-slate-800/80 dark:bg-slate-900/95 backdrop-blur-md shadow-2xs">
+      <header className="relative lg:sticky top-0 z-50 border-b border-slate-200/80 bg-white/95 dark:border-slate-800/80 dark:bg-slate-900/95 backdrop-blur-md shadow-2xs">
         <div className="w-full px-4 sm:px-6 lg:px-10 xl:px-12">
           <div className="flex h-16 sm:h-[72px] items-center justify-between gap-3">
             {/* Dual Brand Logos + Title */}
@@ -115,7 +123,7 @@ export const PublicLayout: React.FC = () => {
                 <p className="text-sm sm:text-base font-extrabold text-[#0f294a] dark:text-white group-hover:text-blue-700 dark:group-hover:text-sky-400 transition-colors truncate">
                   ฐานข้อมูลโครงงาน
                 </p>
-                <p className="text-[11px] sm:text-xs font-medium text-slate-600 dark:text-slate-400 truncate">
+                <p className="hidden sm:block text-xs font-medium text-slate-600 dark:text-slate-400 truncate">
                   สาขาเทคโนโลยีธุรกิจดิจิทัล · วิทยาลัยเทคนิคแม่สอด
                 </p>
               </div>
@@ -258,7 +266,7 @@ export const PublicLayout: React.FC = () => {
 
             {/* Account & Options Popover + Theme Toggle + Mobile Toggle */}
             <div className="flex items-center gap-1.5 sm:gap-2 shrink-0" ref={popoverRef}>
-              <div className="relative">
+              <div className="relative hidden lg:block">
                 <button
                   type="button"
                   onClick={() => setPopoverOpen((prev) => !prev)}
@@ -416,16 +424,10 @@ export const PublicLayout: React.FC = () => {
           {/* Mobile Menu Drawer */}
           {mobileMenuOpen && (
             <div className="lg:hidden border-t border-slate-200 dark:border-slate-800 py-3 space-y-3 max-h-[calc(100dvh-4.5rem)] overflow-y-auto overscroll-contain">
-              <form onSubmit={handleDockedSearchSubmit} className="relative">
-                <Search className="h-4 w-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                <input
-                  type="search"
-                  value={dockedQuery}
-                  onChange={(e) => setDockedQuery(e.target.value)}
-                  placeholder="What project are you looking for?"
-                  className="w-full min-h-11 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 pl-10 pr-4 py-2.5 text-sm text-slate-900 dark:text-slate-100 focus:bg-white dark:focus:bg-slate-900 focus:border-blue-600 focus:ring-2 focus:ring-blue-100 dark:focus:ring-blue-900/40 outline-hidden"
-                />
-              </form>
+              <button type="button" onClick={() => { setMobileMenuOpen(false); openAuthModal(null); }}
+                className="flex w-full min-h-11 items-center justify-center gap-2 rounded-xl bg-blue-700 px-3 py-2 text-sm font-semibold text-white">
+                <LogIn className="h-4 w-4" /> เข้าสู่ระบบ / ลงทะเบียนนักศึกษา
+              </button>
               <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-1.5">
                 {navItems.map((item) => {
                   const Icon = item.icon;
@@ -441,6 +443,10 @@ export const PublicLayout: React.FC = () => {
                     </Link>
                   );
                 })}
+                <Link to="/profile?tab=starred" onClick={() => setMobileMenuOpen(false)}
+                  className="flex min-h-11 items-center gap-2.5 px-3.5 text-sm font-semibold">
+                  <Star className="h-4 w-4 text-amber-500" /> รายการที่บันทึกไว้
+                </Link>
                 <Link
                   to={currentStaff ? '/admin' : '/staff/login'}
                   onClick={() => setMobileMenuOpen(false)}
@@ -455,8 +461,27 @@ export const PublicLayout: React.FC = () => {
         </div>
       </header>
 
+      <div className="fixed bottom-5 right-5 z-50 flex flex-col items-center gap-2 lg:hidden">
+        {fabOpen && (
+          <>
+            <button type="button" aria-label="กล้อง" className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-blue-700 shadow-md"><Camera className="h-5 w-5" /></button>
+            {[
+              { to: '/profile', label: 'โปรไฟล์', icon: User },
+              { to: '/#stats', label: 'สถิติ', icon: BarChart3 },
+              { to: '/about', label: 'เกี่ยวกับเรา', icon: Info },
+            ].map(({ to, label, icon: Icon }) => (
+              <Link key={to} to={to} onClick={() => setFabOpen(false)} aria-label={label} title={label}
+                className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-blue-700 shadow-md"><Icon className="h-5 w-5" /></Link>
+            ))}
+          </>
+        )}
+        <button type="button" aria-label={fabOpen ? 'ปิดเมนู' : 'เปิดเมนูด่วน'} aria-expanded={fabOpen}
+          onClick={() => setFabOpen(v => !v)} className="flex h-14 w-14 items-center justify-center rounded-full bg-blue-700 text-white shadow-lg">
+          {fabOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+        </button>
+      </div>
       {/* Page Body */}
-      <main className="flex-1">
+      <main id="main-content" tabIndex={-1} className="flex-1">
         <Outlet />
       </main>
 
@@ -483,7 +508,7 @@ export const PublicLayout: React.FC = () => {
             </div>
 
             {/* Column 2: Categories */}
-            <div>
+            <div className="hidden md:block">
               <h3 className="text-sm font-bold text-white mb-4 flex items-center gap-2">
                 <GraduationCap className="h-4 w-4 text-amber-400" />
                 หมวดหมู่ผลงาน
@@ -502,7 +527,7 @@ export const PublicLayout: React.FC = () => {
             </div>
 
             {/* Column 3: College Contact */}
-            <div>
+            <div className="hidden md:block">
               <h3 className="text-sm font-bold text-white mb-4">ติดต่อวิทยาลัยเทคนิคแม่สอด</h3>
               <div className="space-y-3 text-xs sm:text-sm text-slate-300">
                 <p className="flex items-start gap-2.5 leading-relaxed">
@@ -518,8 +543,8 @@ export const PublicLayout: React.FC = () => {
           </div>
 
           <div className="mt-10 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
-            <p>© {new Date().getFullYear()} สาขาเทคโนโลยีธุรกิจดิจิทัล วิทยาลัยเทคนิคแม่สอด · Digital Business Technology</p>
-            <p>สร้างโดย นักเรียนระดับชั้น ปวช.3/1 (นาย ซานซาน, นาย ตรีเทพ วังสิงห์, นาย พงษ์)</p>
+            <p>© {new Date().getFullYear()} สาขาเทคโนโลยีธุรกิจดิจิทัล วิทยาลัยเทคนิคแม่สอด <span className="block sm:inline">· Digital Business Technology</span></p>
+            <p className="w-full sm:w-auto truncate text-center sm:text-left">สร้างโดย นักเรียนระดับชั้น ปวช.3/1 (นาย ซานซาน, นาย ตรีเทพ วังสิงห์, นาย พงษ์)</p>
           </div>
         </div>
       </footer>

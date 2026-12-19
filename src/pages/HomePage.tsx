@@ -7,7 +7,7 @@ import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
-  Cpu,
+
   FolderKanban,
   GraduationCap,
   Layers,
@@ -26,8 +26,20 @@ export const HomePage: React.FC = () => {
   const navigate = useNavigate();
   const [heroQuery, setHeroQuery] = useState('');
   const [showcaseIndex, setShowcaseIndex] = useState(0);
-  const [showcasePaused, setShowcasePaused] = useState(false);
+  const [showcasePaused, setShowcasePaused] = useState(() =>
+    typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
   const scrollStripRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const onChange = (e: MediaQueryListEvent) => {
+      if (e.matches) setShowcasePaused(true);
+    };
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
 
   const publishedProjects = useMemo(
     () => projects.filter((p) => p.status === 'published'),
@@ -108,13 +120,6 @@ export const HomePage: React.FC = () => {
       icon: GraduationCap,
       color: 'bg-indigo-50 text-indigo-700 border-indigo-200 hover:bg-indigo-100/70 dark:bg-indigo-950/50 dark:text-indigo-300 dark:border-indigo-800/70 dark:hover:bg-indigo-900/50',
     },
-    {
-      label: 'สิ่งประดิษฐ์ & นวัตกรรม',
-      sub: 'ผลงานสร้างสรรค์และ IoT',
-      to: '/projects?type=' + encodeURIComponent('สิ่งประดิษฐ์'),
-      icon: Cpu,
-      color: 'bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100/70 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800/70 dark:hover:bg-amber-900/50',
-    },
   ];
 
   return (
@@ -134,7 +139,7 @@ export const HomePage: React.FC = () => {
             <div className="lg:col-span-6">
               <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 backdrop-blur-xs px-3.5 py-1 text-xs sm:text-sm font-medium text-sky-200 mb-5">
                 <Award className="h-4 w-4 text-amber-300" />
-                <span>คลังปัญญาดิจิทัล · สาขาเทคโนโลยีธุรกิจดิจิทัล วิทยาลัยเทคนิคแม่สอด</span>
+                <span className="min-w-0 truncate">คลังปัญญาดิจิทัล · สาขาเทคโนโลยีธุรกิจดิจิทัล วิทยาลัยเทคนิคแม่สอด</span>
               </div>
 
               <h1 className="text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight">
@@ -169,6 +174,8 @@ export const HomePage: React.FC = () => {
                     />
                     <input
                       type="search"
+                      name="q"
+                      aria-label="ค้นหาผลงาน"
                       value={heroQuery}
                       onChange={(e) => setHeroQuery(e.target.value)}
                       placeholder="What project are you looking for?"
@@ -199,7 +206,7 @@ export const HomePage: React.FC = () => {
               </form>
 
               {/* Hero stats */}
-              <div className="mt-8 grid grid-cols-3 gap-4 max-w-lg border-t border-white/15 pt-6">
+              <div id="stats" className="mt-8 grid grid-cols-3 gap-4 max-w-lg border-t border-white/15 pt-6">
                 <div>
                   <p className="text-2xl sm:text-3xl font-extrabold text-white">{publishedProjects.length}+</p>
                   <p className="text-xs text-slate-300">ผลงานเผยแพร่</p>
@@ -217,7 +224,7 @@ export const HomePage: React.FC = () => {
 
             {/* Right Column: Featured Project Showcase Card */}
             {activeShowcase && (
-              <div className="lg:col-span-6">
+              <div className="hidden sm:block lg:col-span-6 w-[90%] mx-auto">
                 <div className="relative overflow-hidden rounded-3xl border border-white/20 ring-1 ring-white/15 bg-slate-950/75 shadow-[0_28px_65px_-12px_rgba(0,0,0,0.75)] backdrop-blur-xs">
                   <Link to={`/projects/${activeShowcase.id}`} className="group block relative aspect-4/3 w-full overflow-hidden">
                     <img
@@ -253,23 +260,27 @@ export const HomePage: React.FC = () => {
                             type="button"
                             onClick={() => setShowcasePaused((p) => !p)}
                             aria-label={showcasePaused ? 'เล่นสไลด์อัตโนมัติ' : 'หยุดสไลด์ชั่วคราว'}
-                            className="flex h-8 w-8 items-center justify-center rounded-full bg-white/95 text-slate-900 hover:bg-white shadow-sm transition-colors cursor-pointer"
+                            className="flex h-10 w-10 items-center justify-center rounded-full bg-white/95 text-slate-900 hover:bg-white shadow-sm transition-colors cursor-pointer"
                           >
-                            {showcasePaused ? <Play className="h-3.5 w-3.5" /> : <Pause className="h-3.5 w-3.5" />}
+                            {showcasePaused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
                           </button>
-                          <div className="hidden sm:flex items-center gap-1 rounded-full bg-slate-950/60 backdrop-blur-xs px-2.5 py-1.5">
+                          <div className="hidden sm:flex items-center gap-0.5 rounded-full bg-slate-950/60 backdrop-blur-xs px-2 py-1">
                             {showcaseProjects.map((item, idx) => (
                               <button
                                 key={item.id}
                                 type="button"
                                 onClick={() => setShowcaseIndex(idx)}
                                 aria-label={`แสดงผลงานแนะนำลำดับที่ ${idx + 1}`}
-                                className={`h-1.5 rounded-full transition-all cursor-pointer ${
-                                  idx === showcaseIndex % showcaseProjects.length
-                                    ? 'w-4 bg-white'
-                                    : 'w-1.5 bg-white/40 hover:bg-white/70'
-                                }`}
-                              />
+                                className="flex h-6 min-w-6 items-center justify-center rounded-full px-1 cursor-pointer"
+                              >
+                                <span
+                                  className={`h-1.5 rounded-full transition-[width,background-color] ${
+                                    idx === showcaseIndex % showcaseProjects.length
+                                      ? 'w-4 bg-white'
+                                      : 'w-1.5 bg-white/40 hover:bg-white/70'
+                                  }`}
+                                />
+                              </button>
                             ))}
                           </div>
                         </>
@@ -295,23 +306,23 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* Quick Shortcut Bar (4 buttons) */}
+      {/* Quick Shortcut Bar (3 buttons) */}
       <section className="w-full px-3 sm:px-6 lg:px-10 xl:px-14 -mt-6 sm:-mt-8 relative z-10 rounded-t-3xl sm:rounded-t-[2rem] bg-slate-50 dark:bg-slate-950 pt-6 sm:pt-8">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div className="grid grid-cols-3 gap-2 sm:gap-3.5">
           {quickShortcuts.map((item) => {
             const Icon = item.icon;
             return (
               <Link
                 key={item.label}
                 to={item.to}
-                className={`flex items-center gap-3.5 rounded-2xl border p-4 shadow-sm bg-white dark:bg-slate-900 transition-all hover:-translate-y-0.5 hover:shadow-md ${item.color}`}
+                className={`flex min-w-0 flex-col items-center justify-center gap-1.5 rounded-xl border px-1.5 py-3 text-center sm:flex-row sm:justify-center sm:gap-3 sm:rounded-2xl sm:p-3.5 sm:text-center shadow-sm bg-white dark:bg-slate-900 transition-[transform,box-shadow] hover:-translate-y-0.5 hover:shadow-md ${item.color}`}
               >
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/90 dark:bg-slate-800/90 shadow-2xs">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg sm:h-10 sm:w-10 sm:rounded-xl bg-white/90 dark:bg-slate-800/90 shadow-2xs">
                   <Icon className="h-5 w-5" />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-sm font-bold text-slate-900 dark:text-white truncate">{item.label}</p>
-                  <p className="text-xs text-slate-600 dark:text-slate-300 truncate">{item.sub}</p>
+                  <p className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">{item.label}</p>
+                  <p className="hidden sm:block text-xs text-slate-600 dark:text-slate-300 truncate">{item.sub}</p>
                 </div>
               </Link>
             );
@@ -359,10 +370,10 @@ export const HomePage: React.FC = () => {
 
         <div
           ref={scrollStripRef}
-          className="flex gap-5 overflow-x-auto pb-3 snap-x snap-mandatory no-scrollbar"
+          className="grid grid-cols-2 gap-2.5 sm:flex sm:gap-5 sm:overflow-x-auto sm:pb-3 sm:snap-x sm:snap-mandatory sm:no-scrollbar"
         >
           {featuredProjects.map((project) => (
-            <div key={project.id} className="w-[84vw] sm:w-[330px] lg:w-[355px] shrink-0 snap-start">
+            <div key={project.id} className="min-w-0 sm:w-[330px] lg:w-[355px] sm:shrink-0 sm:snap-start">
               <ProjectCard project={project} />
             </div>
           ))}
@@ -388,14 +399,14 @@ export const HomePage: React.FC = () => {
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-4">
           {[...categories]
             .sort((a, b) => a.order - b.order)
             .map((cat) => (
               <Link
                 key={cat.id}
                 to={`/projects?category=${cat.id}`}
-                className="group flex items-start gap-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-2xs hover:shadow-md hover:border-blue-300 dark:hover:border-sky-600 transition-all"
+                className="group min-w-0 overflow-hidden flex flex-col items-start gap-2 sm:gap-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 sm:p-5 shadow-2xs hover:shadow-md hover:border-blue-300 dark:hover:border-sky-600 transition-[box-shadow,border-color]"
               >
                 <div
                   className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-white shadow-xs"
@@ -405,13 +416,14 @@ export const HomePage: React.FC = () => {
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-2">
-                    <h3 className="text-base font-bold text-slate-900 dark:text-white group-hover:text-blue-700 dark:group-hover:text-sky-400 transition-colors truncate">
+                    <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white group-hover:text-blue-700 dark:group-hover:text-sky-400 transition-colors leading-snug line-clamp-2 break-words">
                       {cat.name}
                     </h3>
                     <span className="shrink-0 rounded-full bg-slate-100 dark:bg-slate-800 px-2.5 py-0.5 text-xs font-bold text-slate-700 dark:text-slate-300">
                       {categoryCounts[cat.id] ?? 0}
                     </span>
                   </div>
+
                   <p className="mt-1 text-xs sm:text-sm text-slate-600 dark:text-slate-400 line-clamp-2 leading-relaxed">
                     {cat.description}
                   </p>
@@ -440,7 +452,7 @@ export const HomePage: React.FC = () => {
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-6">
+        <div className="grid grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-2.5 sm:gap-6">
           {latestProjects.map((project) => (
             <ProjectCard key={project.id} project={project} />
           ))}

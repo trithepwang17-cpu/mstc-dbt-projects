@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Calendar, Eye, GraduationCap, Star, User, X } from 'lucide-react';
 import { useApp } from '../context/AppContext';
@@ -11,7 +11,64 @@ export const QuickViewModal: React.FC = () => {
     authors,
     currentStudent,
     handleStarProject,
+    authModalOpen,
   } = useApp();
+
+  const isOpen = Boolean(quickViewProject);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    previousFocusRef.current = document.activeElement as HTMLElement | null;
+    closeBtnRef.current?.focus();
+    return () => {
+      previousFocusRef.current?.focus();
+    };
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (authModalOpen) return;
+
+      if (e.key === 'Escape') {
+        closeQuickView();
+        return;
+      }
+      if (e.key !== 'Tab' || !dialogRef.current) return;
+
+      const focusables = Array.from(
+        dialogRef.current.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        )
+      ).filter((el) => el.getClientRects().length > 0);
+
+      if (focusables.length === 0) {
+        e.preventDefault();
+        return;
+      }
+
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+
+      if (e.shiftKey) {
+        if (document.activeElement === first || !dialogRef.current.contains(document.activeElement)) {
+          e.preventDefault();
+          last.focus();
+        }
+      } else if (document.activeElement === last || !dialogRef.current.contains(document.activeElement)) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isOpen, authModalOpen, closeQuickView]);
 
   if (!quickViewProject) return null;
 
@@ -25,6 +82,7 @@ export const QuickViewModal: React.FC = () => {
       onClick={closeQuickView}
     >
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label={quickViewProject.title}
@@ -32,6 +90,7 @@ export const QuickViewModal: React.FC = () => {
         onClick={(e) => e.stopPropagation()}
       >
         <button
+          ref={closeBtnRef}
           type="button"
           onClick={closeQuickView}
           className="absolute top-3.5 right-3.5 z-10 rounded-full bg-slate-900/70 p-2 text-white hover:bg-slate-900 transition-colors cursor-pointer"

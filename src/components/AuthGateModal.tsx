@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { GraduationCap, KeyRound, Lock, UserCheck, UserPlus, X } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { EducationLevel } from '../types';
@@ -12,6 +12,53 @@ export const AuthGateModal: React.FC = () => {
   const [level, setLevel] = useState<EducationLevel>('ปวช.');
   const [classroom, setClassroom] = useState('ปวช.3/1');
   const [error, setError] = useState('');
+
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (!authModalOpen) return;
+    previousFocusRef.current = document.activeElement as HTMLElement | null;
+    closeBtnRef.current?.focus();
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        closeAuthModal();
+        return;
+      }
+      if (e.key !== 'Tab' || !dialogRef.current) return;
+
+      const focusables = Array.from(
+        dialogRef.current.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        )
+      ).filter((el) => el.getClientRects().length > 0);
+
+      if (focusables.length === 0) {
+        e.preventDefault();
+        return;
+      }
+
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+
+      if (e.shiftKey) {
+        if (document.activeElement === first || !dialogRef.current.contains(document.activeElement)) {
+          e.preventDefault();
+          last.focus();
+        }
+      } else if (document.activeElement === last || !dialogRef.current.contains(document.activeElement)) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      previousFocusRef.current?.focus();
+    };
+  }, [authModalOpen, closeAuthModal]);
 
   if (!authModalOpen) return null;
 
@@ -51,6 +98,7 @@ export const AuthGateModal: React.FC = () => {
       onClick={closeAuthModal}
     >
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label="ยืนยันตัวตนนักศึกษา"
@@ -60,6 +108,7 @@ export const AuthGateModal: React.FC = () => {
         {/* Top banner */}
         <div className="relative shrink-0 bg-gradient-to-r from-[#0f294a] to-[#1e40af] px-4 sm:px-6 py-4 sm:py-5 pr-14 text-white">
           <button
+            ref={closeBtnRef}
             type="button"
             onClick={closeAuthModal}
             className="absolute top-3 right-3 flex h-10 w-10 items-center justify-center rounded-full text-white/90 hover:bg-white/15 hover:text-white focus:outline-hidden focus:ring-2 focus:ring-white/60 transition-colors cursor-pointer"
@@ -119,13 +168,16 @@ export const AuthGateModal: React.FC = () => {
           {tab === 'login' ? (
             <form onSubmit={handleLoginSubmit} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                <label htmlFor="auth-login-student-code" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
                   รหัสนักศึกษา (ไม่ต้องใช้อีเมล)
                 </label>
                 <div className="relative">
-                  <GraduationCap className="h-4 w-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <GraduationCap className="h-4 w-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" aria-hidden="true" />
                   <input
+                    id="auth-login-student-code"
+                    name="studentCode"
                     type="text"
+                    autoComplete="username"
                     required
                     value={studentCode}
                     onChange={(e) => setStudentCode(e.target.value)}
@@ -135,11 +187,14 @@ export const AuthGateModal: React.FC = () => {
                 </div>
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">รหัสผ่าน</label>
+                <label htmlFor="auth-login-password" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">รหัสผ่าน</label>
                 <div className="relative">
-                  <KeyRound className="h-4 w-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <KeyRound className="h-4 w-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" aria-hidden="true" />
                   <input
+                    id="auth-login-password"
+                    name="password"
                     type="password"
+                    autoComplete="current-password"
                     required
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
@@ -159,9 +214,12 @@ export const AuthGateModal: React.FC = () => {
           ) : (
             <form onSubmit={handleRegisterSubmit} className="space-y-3.5">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">รหัสนักศึกษา *</label>
+                <label htmlFor="auth-register-student-code" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">รหัสนักศึกษา *</label>
                 <input
+                  id="auth-register-student-code"
+                  name="studentCode"
                   type="text"
+                  autoComplete="username"
                   required
                   value={studentCode}
                   onChange={(e) => setStudentCode(e.target.value)}
@@ -170,9 +228,12 @@ export const AuthGateModal: React.FC = () => {
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">ชื่อ - นามสกุล *</label>
+                <label htmlFor="auth-register-name" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">ชื่อ - นามสกุล *</label>
                 <input
+                  id="auth-register-name"
+                  name="name"
                   type="text"
+                  autoComplete="name"
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
@@ -182,8 +243,10 @@ export const AuthGateModal: React.FC = () => {
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 min-w-0">
                 <div className="min-w-0">
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">ระดับชั้น</label>
+                  <label htmlFor="auth-register-level" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">ระดับชั้น</label>
                   <select
+                    id="auth-register-level"
+                    name="level"
                     value={level}
                     onChange={(e) => {
                       const val = e.target.value as EducationLevel;
@@ -197,8 +260,10 @@ export const AuthGateModal: React.FC = () => {
                   </select>
                 </div>
                 <div className="min-w-0">
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">ห้องเรียน</label>
+                  <label htmlFor="auth-register-classroom" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">ห้องเรียน</label>
                   <input
+                    id="auth-register-classroom"
+                    name="classroom"
                     type="text"
                     required
                     value={classroom}
@@ -209,9 +274,12 @@ export const AuthGateModal: React.FC = () => {
                 </div>
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">ตั้งรหัสผ่าน *</label>
+                <label htmlFor="auth-register-password" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">ตั้งรหัสผ่าน *</label>
                 <input
+                  id="auth-register-password"
+                  name="password"
                   type="password"
+                  autoComplete="new-password"
                   required
                   minLength={4}
                   value={password}

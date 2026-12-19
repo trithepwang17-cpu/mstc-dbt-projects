@@ -33,7 +33,7 @@ export const ToastContainer: React.FC = () => {
           <div
             key={toast.id}
             role="status"
-            className={`pointer-events-auto flex items-center gap-3 rounded-xl border px-4 py-3 shadow-xl backdrop-blur-md transition-all ${styleMap.bg}`}
+            className={`pointer-events-auto flex items-center gap-3 rounded-xl border px-4 py-3 shadow-xl backdrop-blur-md transition-[opacity,transform] ${styleMap.bg}`}
           >
             {styleMap.icon}
             <p className="text-sm font-medium leading-snug flex-1">{toast.message}</p>
