@@ -1,5 +1,6 @@
+import { AnimatedOutlet } from './AnimatedOutlet';
 import React, { useEffect, useRef, useState } from 'react';
-import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   BarChart3,
   Camera,
@@ -359,6 +360,11 @@ export const PublicLayout: React.FC = () => {
                       </Link>
                     </div>
 
+                    <div className="pb-1.5">
+                      <Link to={currentStaff ? "/admin/scanner" : "/staff/login"} onClick={() => setPopoverOpen(false)} className="flex w-full items-center gap-2.5 px-4 py-2 text-left text-sm text-slate-500 dark:text-slate-400">
+                        <Camera className="h-4 w-4" /> สแกนเอกสาร
+                      </Link>
+                    </div>
                     {/* Menu switcher */}
                     <div className="border-t border-slate-100 dark:border-slate-800 py-1.5">
                       <p className="px-4 py-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
@@ -464,7 +470,7 @@ export const PublicLayout: React.FC = () => {
       <div className="fixed bottom-5 right-5 z-50 flex flex-col items-center gap-2 lg:hidden">
         {fabOpen && (
           <>
-            <button type="button" aria-label="กล้อง" className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-blue-700 shadow-md"><Camera className="h-5 w-5" /></button>
+            <Link to={currentStaff ? "/admin/scanner" : "/staff/login"} onClick={() => setFabOpen(false)} aria-label="สแกนเอกสาร" title="สแกนเอกสาร" className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-blue-700 shadow-md"><Camera className="h-5 w-5" /></Link>
             {[
               { to: '/profile', label: 'โปรไฟล์', icon: User },
               { to: '/#stats', label: 'สถิติ', icon: BarChart3 },
@@ -482,7 +488,7 @@ export const PublicLayout: React.FC = () => {
       </div>
       {/* Page Body */}
       <main id="main-content" tabIndex={-1} className="flex-1">
-        <Outlet />
+        <AnimatedOutlet />
       </main>
 
       {/* Footer (3 columns + quick links + college contact) */}

@@ -1,6 +1,8 @@
+import { AnimatedOutlet } from './AnimatedOutlet';
 import React, { useState } from 'react';
-import { Link, NavLink, Navigate, Outlet, useNavigate } from 'react-router-dom';
+import { Link, NavLink, Navigate, useNavigate } from 'react-router-dom';
 import {
+  Camera,
   CheckSquare,
   ExternalLink,
   FolderKanban,
@@ -31,6 +33,7 @@ export const AdminLayout: React.FC = () => {
   const pendingCount = projects.filter((p) => p.status === 'pending').length;
 
   const navItems = [
+    { to: '/admin/scanner', label: 'สแกนเอกสาร', icon: Camera, end: true },
     { to: '/admin', label: 'แดชบอร์ดภาพรวม', icon: LayoutDashboard, end: true },
     { to: '/admin/projects', label: 'จัดการโครงงาน', icon: FolderKanban, end: true },
     { to: '/admin/projects/new', label: 'เพิ่มโครงงานใหม่', icon: PlusCircle, end: true },
@@ -175,7 +178,7 @@ export const AdminLayout: React.FC = () => {
         </header>
 
         <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
-          <Outlet />
+          <AnimatedOutlet />
         </main>
       </div>
     </div>
