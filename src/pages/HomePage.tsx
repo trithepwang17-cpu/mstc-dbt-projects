@@ -260,11 +260,11 @@ export const HomePage: React.FC = () => {
                             type="button"
                             onClick={() => setShowcasePaused((p) => !p)}
                             aria-label={showcasePaused ? 'เล่นสไลด์อัตโนมัติ' : 'หยุดสไลด์ชั่วคราว'}
-                            className="flex h-10 w-10 items-center justify-center rounded-full bg-white/95 text-slate-900 hover:bg-white shadow-sm transition-colors cursor-pointer"
+                            className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-800 text-white hover:bg-blue-900 dark:bg-sky-400 dark:text-slate-950 dark:hover:bg-sky-300 shadow-sm transition-colors cursor-pointer"
                           >
                             {showcasePaused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
                           </button>
-                          <div className="hidden sm:flex items-center gap-0.5 rounded-full bg-slate-950/60 backdrop-blur-xs px-2 py-1">
+                          <div className="hidden sm:flex items-center gap-0.5 rounded-full bg-blue-100 dark:bg-blue-950/90 backdrop-blur-xs px-2 py-1">
                             {showcaseProjects.map((item, idx) => (
                               <button
                                 key={item.id}
@@ -276,8 +276,8 @@ export const HomePage: React.FC = () => {
                                 <span
                                   className={`h-1.5 rounded-full transition-[width,background-color] ${
                                     idx === showcaseIndex % showcaseProjects.length
-                                      ? 'w-4 bg-white'
-                                      : 'w-1.5 bg-white/40 hover:bg-white/70'
+                                      ? 'w-4 bg-blue-800 dark:bg-sky-300'
+                                      : 'w-1.5 bg-blue-500/60 hover:bg-blue-700 dark:bg-sky-500/60 dark:hover:bg-sky-300'
                                   }`}
                                 />
                               </button>
@@ -290,7 +290,7 @@ export const HomePage: React.FC = () => {
                     {activeShowcaseAuthors.length > 0 && (
                       <Link
                         to={`/authors/${activeShowcaseAuthors[0].id}`}
-                        className="inline-flex items-center gap-2 rounded-full bg-white/95 hover:bg-white pl-1.5 pr-3 py-1 text-xs font-semibold text-slate-900 shadow-sm transition-colors max-w-[60%]"
+                        className="inline-flex items-center gap-2 rounded-full bg-blue-800 hover:bg-blue-900 dark:bg-sky-400 dark:hover:bg-sky-300 pl-1.5 pr-3 py-1 text-xs font-semibold text-white dark:text-slate-950 shadow-sm transition-colors max-w-[60%]"
                       >
                         <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#0f294a] to-blue-600 text-[10px] font-bold text-white">
                           {activeShowcaseAuthors[0].name.slice(0, 2)}
