@@ -6,7 +6,6 @@ import { useApp } from '../context/AppContext';
 
 interface ProjectCardProps {
   project: Project;
-  compact?: boolean;
 }
 
 export const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {

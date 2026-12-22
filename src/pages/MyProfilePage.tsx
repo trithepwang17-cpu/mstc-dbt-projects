@@ -424,7 +424,7 @@ export const MyProfilePage: React.FC = () => {
                   <div className="grid grid-cols-2 gap-2.5 sm:gap-4">
                     {starredProjects.map((proj) => (
                       <div key={proj.id} className="space-y-2">
-                        <ProjectCard project={proj} compact />
+                        <ProjectCard project={proj} />
                         <button
                           type="button"
                           onClick={() => handleStarProject(proj.id)}
@@ -452,7 +452,7 @@ export const MyProfilePage: React.FC = () => {
                 ) : (
                   <div className="grid grid-cols-2 gap-2.5 sm:gap-4">
                     {coauthoredProjects.map((proj) => (
-                      <ProjectCard key={proj.id} project={proj} compact />
+                      <ProjectCard key={proj.id} project={proj} />
                     ))}
                   </div>
                 )}

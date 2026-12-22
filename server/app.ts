@@ -396,12 +396,16 @@ app.post('/api/auth/staff/logout', (c) => { deleteCookie(c, COOKIE.staff, { path
 
 // ---------- admin: โครงงาน ----------
 const STATUSES = ['published', 'pending', 'revision', 'draft'];
+function projectStatus(value: unknown): string {
+  const status = s(value, 20);
+  if (!STATUSES.includes(status)) throw new HttpError(400, 'สถานะโครงงานไม่ถูกต้อง');
+  return status;
+}
 
 app.put('/api/admin/projects', async (c) => {
   const staff = await requireStaff(c);
   const b = await body(c);
-  const status = s(b.status, 20);
-  if (!STATUSES.includes(status)) throw new HttpError(400, 'สถานะโครงงานไม่ถูกต้อง');
+  const status = projectStatus(b.status);
   if ((status === 'published' || status === 'revision') && !REVIEW_ROLES.includes(String(staff.role)))
     throw new HttpError(403, 'การอนุมัติเผยแพร่ต้องดำเนินการโดยผู้ดูแลระบบหรือคณะกรรมการตรวจสอบ');
   const title = s(b.title, 500), code = s(b.projectCode, 100);
@@ -442,8 +446,7 @@ app.delete('/api/admin/projects/:id', async (c) => {
 app.post('/api/admin/projects/:id/status', async (c) => {
   const staff = await requireStaff(c);
   const b = await body(c);
-  const status = s(b.status, 20);
-  if (!STATUSES.includes(status)) throw new HttpError(400, 'สถานะโครงงานไม่ถูกต้อง');
+  const status = projectStatus(b.status);
   if ((status === 'published' || status === 'revision') && !REVIEW_ROLES.includes(String(staff.role)))
     throw new HttpError(403, 'การอนุมัติเผยแพร่ต้องดำเนินการโดยผู้ดูแลระบบหรือคณะกรรมการตรวจสอบ');
   const id = c.req.param('id');

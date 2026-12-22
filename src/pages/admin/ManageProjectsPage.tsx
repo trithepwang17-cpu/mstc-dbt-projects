@@ -5,6 +5,13 @@ import { useApp } from '../../context/AppContext';
 import { ProjectStatus } from '../../types';
 import { formatThaiDate, getStatusBadge } from '../../utils/helpers';
 
+const STATUS_OPTIONS: { value: ProjectStatus; label: string }[] = [
+  { value: 'published', label: "เผยแพร่แล้ว" },
+  { value: 'pending', label: "รออนุมัติ" },
+  { value: 'revision', label: "ส่งกลับแก้ไข" },
+  { value: 'draft', label: "ฉบับร่าง" },
+];
+
 export const ManageProjectsPage: React.FC = () => {
   const { projects, categories, authors, updateProjectStatus, deleteProject } = useApp();
 
@@ -116,10 +123,7 @@ export const ManageProjectsPage: React.FC = () => {
                     onChange={(e) => updateProjectStatus(proj.id, e.target.value as ProjectStatus)}
                     className={`min-h-10 rounded-full border px-3 py-1.5 text-xs font-semibold outline-hidden cursor-pointer ${badge.className}`}
                   >
-                    <option value="published">เผยแพร่แล้ว</option>
-                    <option value="pending">รออนุมัติ</option>
-                    <option value="revision">ส่งกลับแก้ไข</option>
-                    <option value="draft">ฉบับร่าง</option>
+                    {STATUS_OPTIONS.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
                   </select>
                   <span className="text-[11px] text-slate-500 dark:text-slate-400">
                     อัปเดต {formatThaiDate(proj.updatedAt)}
@@ -222,10 +226,7 @@ export const ManageProjectsPage: React.FC = () => {
                           onChange={(e) => updateProjectStatus(proj.id, e.target.value as ProjectStatus)}
                           className={`rounded-full border px-2.5 py-1 text-xs font-semibold outline-hidden cursor-pointer ${badge.className}`}
                         >
-                          <option value="published">เผยแพร่แล้ว</option>
-                          <option value="pending">รออนุมัติ</option>
-                          <option value="revision">ส่งกลับแก้ไข</option>
-                          <option value="draft">ฉบับร่าง</option>
+                          {STATUS_OPTIONS.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
                         </select>
                       </td>
                       <td className="px-4 py-3.5 whitespace-nowrap text-xs text-slate-500">
