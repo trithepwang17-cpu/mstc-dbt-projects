@@ -1,4 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { formStyles } from '../../utils/formStyles';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, ImagePlus, Plus, Save, Send, Trash2, Upload } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
@@ -60,19 +61,19 @@ export const ProjectFormPage: React.FC = () => {
   const [attType, setAttType] = useState<ProjectAttachment['type']>('PDF');
   const [attSize, setAttSize] = useState('2.5 MB');
 
+  const generateCover = useCallback((palette: 'navy' | 'teal', code: string, coverTitle: string) =>
+    createProjectCoverSvg({
+      code,
+      title: coverTitle,
+      category: categories.find((c) => c.id === categoryId)?.name ?? type,
+      palette,
+    }), [categories, categoryId, type]);
+
   useEffect(() => {
     if (!coverImage && title.trim()) {
-      const catName = categories.find((c) => c.id === categoryId)?.name ?? type;
-      setCoverImage(
-        createProjectCoverSvg({
-          code: projectCode || 'DBT-NEW',
-          title: title.trim(),
-          category: catName,
-          palette: 'navy',
-        })
-      );
+      setCoverImage(generateCover('navy', projectCode || 'DBT-NEW', title.trim()));
     }
-  }, [coverImage, title, projectCode, categoryId, categories, type]);
+  }, [coverImage, title, projectCode, generateCover]);
 
   const toggleAuthor = (authorId: string) => {
     setSelectedAuthorIds((prev) =>
@@ -127,15 +128,7 @@ export const ProjectFormPage: React.FC = () => {
       showToast('กรุณากรอกรหัสโครงงานและชื่อเรื่อง', 'error');
       return;
     }
-    const catName = categories.find((c) => c.id === categoryId)?.name ?? type;
-    const finalCover =
-      coverImage ||
-      createProjectCoverSvg({
-        code: projectCode.trim(),
-        title: title.trim(),
-        category: catName,
-        palette: 'teal',
-      });
+    const finalCover = coverImage || generateCover('teal', projectCode.trim(), title.trim());
 
     const saved = await upsertProject({
       id: existing?.id,
@@ -219,7 +212,7 @@ export const ProjectFormPage: React.FC = () => {
                 type="text"
                 value={academicYear}
                 onChange={(e) => setAcademicYear(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-blue-600 outline-hidden"
+                className={formStyles.inputCompact}
               />
             </div>
             <div className="sm:col-span-2">
@@ -231,7 +224,7 @@ export const ProjectFormPage: React.FC = () => {
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="ระบุชื่อโครงงานฉบับเต็ม"
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-blue-600 outline-hidden"
+                className={formStyles.inputCompact}
               />
             </div>
             <div className="sm:col-span-2">
@@ -243,7 +236,7 @@ export const ProjectFormPage: React.FC = () => {
                 value={subtitle}
                 onChange={(e) => setSubtitle(e.target.value)}
                 placeholder="สรุปจุดเด่นของโครงงาน 1 บรรทัด"
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-blue-600 outline-hidden"
+                className={formStyles.inputCompact}
               />
             </div>
             <div>
@@ -253,7 +246,7 @@ export const ProjectFormPage: React.FC = () => {
                 name="type"
                 value={type}
                 onChange={(e) => setType(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm bg-white outline-hidden"
+                className={formStyles.inputWhite}
               >
                 {projectTypes.map((t) => (
                   <option key={t} value={t}>
@@ -269,7 +262,7 @@ export const ProjectFormPage: React.FC = () => {
                 name="categoryId"
                 value={categoryId}
                 onChange={(e) => setCategoryId(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm bg-white outline-hidden"
+                className={formStyles.inputWhite}
               >
                 {categories.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -285,7 +278,7 @@ export const ProjectFormPage: React.FC = () => {
                 name="departmentName"
                 value={departmentName}
                 onChange={(e) => setDepartmentName(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm bg-white outline-hidden"
+                className={formStyles.inputWhite}
               >
                 {departments.map((d) => (
                   <option key={d.id} value={d.name}>
@@ -301,7 +294,7 @@ export const ProjectFormPage: React.FC = () => {
                 name="level"
                 value={level}
                 onChange={(e) => setLevel(e.target.value as EducationLevel)}
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm bg-white outline-hidden"
+                className={formStyles.inputWhite}
               >
                 <option value="ปวช.">ปวช.</option>
                 <option value="ปวส.">ปวส.</option>
@@ -315,7 +308,7 @@ export const ProjectFormPage: React.FC = () => {
                 type="text"
                 value={advisor}
                 onChange={(e) => setAdvisor(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm outline-hidden"
+                className={formStyles.inputPlain}
               />
             </div>
             <div>
@@ -326,7 +319,7 @@ export const ProjectFormPage: React.FC = () => {
                 type="text"
                 value={techInput}
                 onChange={(e) => setTechInput(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm outline-hidden"
+                className={formStyles.inputPlain}
               />
             </div>
             <div className="sm:col-span-2">
@@ -354,7 +347,7 @@ export const ProjectFormPage: React.FC = () => {
               rows={4}
               value={abstract}
               onChange={(e) => setAbstract(e.target.value)}
-              className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm outline-hidden"
+              className={formStyles.inputPlain}
             />
           </div>
           <div>
@@ -365,7 +358,7 @@ export const ProjectFormPage: React.FC = () => {
               rows={3}
               value={background}
               onChange={(e) => setBackground(e.target.value)}
-              className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm outline-hidden"
+              className={formStyles.inputPlain}
             />
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -494,15 +487,7 @@ export const ProjectFormPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => {
-                    const catName = categories.find((c) => c.id === categoryId)?.name ?? type;
-                    setCoverImage(
-                      createProjectCoverSvg({
-                        code: projectCode || 'DBT-NEW',
-                        title: title || 'โครงงานสาขาเทคโนโลยีธุรกิจดิจิทัล',
-                        category: catName,
-                        palette: 'teal',
-                      })
-                    );
+                    setCoverImage(generateCover('teal', projectCode || 'DBT-NEW', title || 'โครงงานสาขาเทคโนโลยีธุรกิจดิจิทัล'));
                   }}
                   className="inline-flex items-center gap-1.5 rounded-xl bg-sky-50 border border-sky-200 px-3.5 py-2 text-xs font-semibold text-sky-800 hover:bg-sky-100 cursor-pointer"
                 >

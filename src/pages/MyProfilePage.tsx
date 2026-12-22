@@ -1,3 +1,4 @@
+import { formStyles } from '../utils/formStyles';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
@@ -327,7 +328,7 @@ export const MyProfilePage: React.FC = () => {
                       required
                       value={classroom}
                       onChange={(e) => setClassroom(e.target.value)}
-                      className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-blue-600 outline-hidden"
+                      className={formStyles.inputRegular}
                     />
                   </div>
                   <div className="sm:col-span-2">
@@ -350,7 +351,7 @@ export const MyProfilePage: React.FC = () => {
                       value={facebook}
                       onChange={(e) => setFacebook(e.target.value)}
                       placeholder="เช่น facebook.com/username"
-                      className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-blue-600 outline-hidden"
+                      className={formStyles.inputCompact}
                     />
                   </div>
                   <div>
@@ -362,7 +363,7 @@ export const MyProfilePage: React.FC = () => {
                       value={line}
                       onChange={(e) => setLine(e.target.value)}
                       placeholder="เช่น @line_id"
-                      className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-blue-600 outline-hidden"
+                      className={formStyles.inputCompact}
                     />
                   </div>
                   <div>
@@ -374,7 +375,7 @@ export const MyProfilePage: React.FC = () => {
                       value={github}
                       onChange={(e) => setGithub(e.target.value)}
                       placeholder="เช่น github.com/username"
-                      className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-blue-600 outline-hidden"
+                      className={formStyles.inputCompact}
                     />
                   </div>
                   <div>
@@ -387,7 +388,7 @@ export const MyProfilePage: React.FC = () => {
                       value={portfolio}
                       onChange={(e) => setPortfolio(e.target.value)}
                       placeholder="https://..."
-                      className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-blue-600 outline-hidden"
+                      className={formStyles.inputCompact}
                     />
                   </div>
                 </div>
@@ -476,7 +477,7 @@ export const MyProfilePage: React.FC = () => {
                     required
                     value={oldPassword}
                     onChange={(e) => setOldPassword(e.target.value)}
-                    className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-blue-600 outline-hidden"
+                    className={formStyles.inputRegular}
                   />
                 </div>
                 <div>
@@ -490,7 +491,7 @@ export const MyProfilePage: React.FC = () => {
                     minLength={4}
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
-                    className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-blue-600 outline-hidden"
+                    className={formStyles.inputRegular}
                   />
                 </div>
                 <div>
@@ -504,7 +505,7 @@ export const MyProfilePage: React.FC = () => {
                     minLength={4}
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
-                    className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-blue-600 outline-hidden"
+                    className={formStyles.inputRegular}
                   />
                 </div>
                 <button

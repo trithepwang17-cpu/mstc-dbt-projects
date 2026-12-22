@@ -1,3 +1,4 @@
+import { CATEGORIES_INSERT, DEPARTMENTS_INSERT, AUTHORS_INSERT, PROJECTS_INSERT } from './data-inserts.js';
 // สร้างตาราง + นำเข้าข้อมูลตั้งต้น (จาก src/data/seedData.ts) เข้า Turso
 //   npm run db:setup                         สร้างตาราง และนำเข้าข้อมูลถ้าฐานข้อมูลยังว่าง
 //   npm run db:setup -- --force              ล้างข้อมูลทั้งหมดแล้วนำเข้าใหม่
@@ -36,22 +37,19 @@ if (force) {
 }
 
 SEED_CATEGORIES.forEach((c) => stmts.push({
-  sql: 'INSERT INTO categories (id,name,slug,description,icon_name,color,sort_order) VALUES (?,?,?,?,?,?,?)',
+  sql: CATEGORIES_INSERT,
   args: [c.id, c.name, c.slug, c.description, c.iconName, c.color, c.order],
 }));
 SEED_DEPARTMENTS.forEach((d) => stmts.push({
-  sql: 'INSERT INTO departments (id,code,name,sort_order) VALUES (?,?,?,?)', args: [d.id, d.code, d.name, d.order],
+  sql: DEPARTMENTS_INSERT, args: [d.id, d.code, d.name, d.order],
 }));
 SEED_PROJECT_TYPES.forEach((t) => stmts.push({ sql: 'INSERT INTO project_types (name) VALUES (?)', args: [t] }));
 SEED_AUTHORS.forEach((a) => stmts.push({
-  sql: `INSERT INTO authors (id,student_code,name,level,classroom,department,bio,avatar_url,skills,contacts,joined_at,followers_count)
-        VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`,
+  sql: AUTHORS_INSERT,
   args: [a.id, a.studentCode, a.name, a.level, a.classroom, a.department, a.bio, a.avatarUrl ?? null, j(a.skills), j(a.contacts), a.joinedAt, a.followersCount],
 }));
 SEED_PROJECTS.forEach((p) => stmts.push({
-  sql: `INSERT INTO projects (id,project_code,title,subtitle,type,category_id,department_name,level,academic_year,status,featured,cover_image,gallery,
-          abstract,background,objectives,methodology,benefits,author_ids,advisor,technologies,attachments,views,stars_count,review_notes,created_at,updated_at)
-        VALUES (${Array(27).fill('?').join(',')})`,
+  sql: PROJECTS_INSERT,
   args: [p.id, p.projectCode, p.title, p.subtitle, p.type, p.categoryId, p.departmentName, p.level, p.academicYear, p.status, p.featured ? 1 : 0,
     p.coverImage, j(p.gallery), p.abstract, p.background, j(p.objectives), j(p.methodology), j(p.benefits), j(p.authorIds), p.advisor,
     j(p.technologies), j(p.attachments), p.views, p.starsCount, j(p.reviewNotes), p.createdAt, p.updatedAt],

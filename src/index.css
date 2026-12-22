@@ -90,10 +90,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-
   *,
   *::before,
   *::after {
@@ -114,6 +110,3 @@
   transform-origin: top center;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .page-enter { animation: none; }
-}

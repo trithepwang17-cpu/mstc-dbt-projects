@@ -370,7 +370,7 @@ export const HomePage: React.FC = () => {
 
         <div
           ref={scrollStripRef}
-          className="grid grid-cols-2 gap-2.5 sm:flex sm:gap-5 sm:overflow-x-auto sm:pb-3 sm:snap-x sm:snap-mandatory sm:no-scrollbar"
+          className="grid grid-cols-2 gap-2.5 sm:flex sm:gap-5 sm:overflow-x-auto sm:pb-3 sm:snap-x sm:snap-mandatory no-scrollbar"
         >
           {featuredProjects.map((project) => (
             <div key={project.id} className="min-w-0 sm:w-[330px] lg:w-[355px] sm:shrink-0 sm:snap-start">
