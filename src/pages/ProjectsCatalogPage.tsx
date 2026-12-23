@@ -16,6 +16,7 @@ import {
 import { useApp } from '../context/AppContext';
 import { api, ApiError, type PaginatedProjects } from '../api';
 import { ProjectCard } from '../components/ProjectCard';
+import { RelatedProfiles } from '../components/RelatedProfiles';
 import { CategoryIcon } from '../components/CategoryIcon';
 
 type SortOption = 'latest' | 'popular' | 'title';
@@ -510,6 +511,9 @@ export const ProjectsCatalogPage: React.FC = () => {
             </button>
           </div>
         )}
+
+        <RelatedProfiles key={query.trim()} query={query} />
+        <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">ผลงานที่เกี่ยวข้อง</h2>
 
         {/* Results Count (below Filter Bar, above Cards) */}
         <div className="flex flex-wrap items-center justify-between gap-2">

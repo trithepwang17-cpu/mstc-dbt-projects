@@ -25,6 +25,7 @@ type ProfileTab = 'edit' | 'starred' | 'coauthored' | 'password';
 export const MyProfilePage: React.FC = () => {
   const {
     currentStudent,
+    currentStaff,
     projects,
     authors,
     openAuthModal,
@@ -98,6 +99,40 @@ export const MyProfilePage: React.FC = () => {
     setSearchParams({ tab });
   };
 
+  if (currentStaff && (!currentStudent || searchParams.get('type') === 'staff')) {
+    return (
+      <div className="mx-auto max-w-2xl px-4 py-10 sm:py-16">
+        <section className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-6 sm:p-8 shadow-sm space-y-5">
+          <div className="flex items-center gap-4">
+            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#0f294a] to-teal-600 text-xl font-bold text-white">
+              {getInitials(currentStaff.name)}
+            </div>
+            <div className="min-w-0">
+              <p className="text-sm font-semibold text-teal-700 dark:text-teal-300">โปรไฟล์อาจารย์ / เจ้าหน้าที่</p>
+              <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white break-words">{currentStaff.name}</h1>
+            </div>
+          </div>
+          <dl className="grid gap-3 sm:grid-cols-2">
+            <div className="rounded-xl bg-slate-50 dark:bg-slate-800 p-4">
+              <dt className="text-xs text-slate-500 dark:text-slate-400">บทบาท</dt>
+              <dd className="mt-1 font-semibold text-slate-900 dark:text-white">{currentStaff.roleLabel}</dd>
+            </div>
+            <div className="rounded-xl bg-slate-50 dark:bg-slate-800 p-4">
+              <dt className="text-xs text-slate-500 dark:text-slate-400">ตำแหน่ง</dt>
+              <dd className="mt-1 font-semibold text-slate-900 dark:text-white">{currentStaff.position || 'ยังไม่ระบุ'}</dd>
+            </div>
+          </dl>
+          <div className="flex flex-wrap gap-3">
+            <Link to="/admin" className="inline-flex items-center rounded-xl bg-teal-700 px-5 py-2.5 text-sm font-bold text-white hover:bg-teal-800">
+              ไปยังระบบเจ้าหน้าที่
+            </Link>
+            {currentStudent && <Link to="/profile?type=student" className="text-sm font-semibold text-blue-700 dark:text-sky-300">ดูโปรไฟล์นักศึกษา</Link>}
+          </div>
+        </section>
+      </div>
+    );
+  }
+
   if (!currentStudent) {
     return (
       <div className="mx-auto max-w-xl px-4 py-16">
@@ -105,7 +140,7 @@ export const MyProfilePage: React.FC = () => {
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-blue-50 text-blue-700">
             <Lock className="h-7 w-7" />
           </div>
-          <h1 className="text-2xl font-extrabold text-slate-900">โปรไฟล์ของฉัน (สำหรับนักศึกษา)</h1>
+          <h1 className="text-2xl font-extrabold text-slate-900">โปรไฟล์ของฉัน</h1>
           <p className="text-sm text-slate-600 leading-relaxed">
             กรุณาเข้าสู่ระบบหรือลงทะเบียนด้วย <strong>รหัสนักศึกษาและรหัสผ่าน</strong> (ไม่ต้องใช้อีเมล)
             เพื่อจัดการรูปโปรไฟล์ ข้อมูลส่วนตัว ดูรายการผลงานที่บันทึกไว้ และติดตามผลงานที่ร่วมจัดทำ
@@ -118,6 +153,11 @@ export const MyProfilePage: React.FC = () => {
             <LogIn className="h-4 w-4" />
             เข้าสู่ระบบ / ลงทะเบียนนักศึกษา
           </button>
+          <div>
+            <Link to="/staff/login" className="inline-flex items-center gap-2 text-sm font-semibold text-teal-700 hover:underline dark:text-teal-300">
+              <LogIn className="h-4 w-4" /> เข้าสู่ระบบอาจารย์ / เจ้าหน้าที่
+            </Link>
+          </div>
         </div>
       </div>
     );

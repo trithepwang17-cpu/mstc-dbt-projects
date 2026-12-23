@@ -14,6 +14,7 @@ import {
   PlusCircle,
   ShieldCheck,
   Sun,
+  User,
   X,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
@@ -33,6 +34,7 @@ export const AdminLayout: React.FC = () => {
   const pendingCount = projects.filter((p) => p.status === 'pending').length;
 
   const navItems = [
+    { to: '/profile?type=staff', label: 'โปรไฟล์ของฉัน', icon: User, end: true },
     { to: '/admin/scanner', label: 'สแกนเอกสาร', icon: Camera, end: true },
     { to: '/admin', label: 'แดชบอร์ดภาพรวม', icon: LayoutDashboard, end: true },
     { to: '/admin/projects', label: 'จัดการโครงงาน', icon: FolderKanban, end: true },
