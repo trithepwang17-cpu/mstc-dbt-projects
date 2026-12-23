@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Camera, Images, RotateCw, Trash2, ArrowUp, ArrowDown, Download, Save, FileText, ScanLine, X } from 'lucide-react';
+import { Camera, SwitchCamera, Images, RotateCw, Trash2, ArrowUp, ArrowDown, Download, Save, FileText, ScanLine, X } from 'lucide-react';
 import { api } from '../../api';
 import type { ScannedDocument } from '../../types';
 
@@ -190,6 +190,7 @@ function CameraCapture({ onCapture, onClose }: { onCapture: (blob: Blob) => void
   const dialogRef = useRef<HTMLDialogElement>(null), videoRef = useRef<HTMLVideoElement>(null), alive = useRef(false);
   const [ready, setReady] = useState(false), [capturing, setCapturing] = useState(false);
   const [cameraError, setCameraError] = useState(''), [attempt, setAttempt] = useState(0);
+  const [facingMode, setFacingMode] = useState<'environment' | 'user'>('environment');
   const [dimensions, setDimensions] = useState({ width: 16, height: 9 });
   const [corners, setCorners] = useState<Corners | null>(null);
   useEffect(() => { dialogRef.current!.showModal(); }, []);
@@ -202,7 +203,7 @@ function CameraCapture({ onCapture, onClose }: { onCapture: (blob: Blob) => void
         return;
       }
       try {
-        stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } } });
+        stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: facingMode === 'user' ? { exact: 'user' } : { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } } });
         if (!active) { stream.getTracks().forEach(track => track.stop()); return; }
         const video = videoRef.current!; video.srcObject = stream;
         stream.getVideoTracks().forEach(track => { track.onended = () => {
@@ -223,7 +224,7 @@ function CameraCapture({ onCapture, onClose }: { onCapture: (blob: Blob) => void
     // Avoid duplicate permission requests during StrictMode effect replay.
     queueMicrotask(() => { if (active) void open(); });
     return () => { active = false; alive.current = false; stream?.getTracks().forEach(track => { track.onended = null; track.stop(); }); };
-  }, [attempt]);
+  }, [attempt, facingMode]);
   useEffect(() => {
     if (!ready) return;
     const detect = () => {
@@ -261,6 +262,15 @@ function CameraCapture({ onCapture, onClose }: { onCapture: (blob: Blob) => void
         if (video.videoWidth && video.videoHeight) { setDimensions({ width: video.videoWidth, height: video.videoHeight }); setReady(true); }
       }}/>
       {ready && corners && <svg className="pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true"><polygon points={corners.map(point => `${point.x * 1000},${point.y * 1000}`).join(' ')} fill="none" stroke="#34d399" strokeWidth="3" vectorEffect="non-scaling-stroke"/></svg>}
+        <button type="button" disabled={capturing} aria-label="สลับกล้องหน้าหลัง" title="สลับกล้องหน้าหลัง"
+          className="absolute bottom-3 right-3 flex h-11 w-11 items-center justify-center rounded-full bg-black/65 text-white shadow-md hover:bg-black/85 focus-visible:outline-2 focus-visible:outline-white"
+          onClick={() => {
+            setReady(false);
+            setCorners(null);
+            setFacingMode(mode => mode === 'environment' ? 'user' : 'environment');
+          }}>
+          <SwitchCamera size={22} aria-hidden="true" />
+        </button>
     </div>
     {cameraError ? <p role="alert" className="mt-3 text-sm text-red-600 dark:text-red-400">{cameraError}</p>
       : <p role="status" className="mt-3 text-sm text-slate-600 dark:text-slate-300">{!ready ? 'กำลังเปิดกล้อง กรุณากดอนุญาตเมื่อเบราว์เซอร์ถาม' : corners ? 'พบขอบเอกสารโดยประมาณ ตรวจให้ครบทั้งสี่มุมแล้วกดถ่ายภาพ' : 'ยังไม่พบขอบชัดเจน ถ่ายภาพแล้วปรับกรอบเองได้'}</p>}

@@ -1,17 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import {
-  Award,
-  BookOpen,
-  Code2,
-  Compass,
-  GraduationCap,
-  Layers,
-  ShieldCheck,
-  Target,
-  UserCheck,
-  Users,
-} from 'lucide-react';
+import { Award, Code2, Target } from 'lucide-react';
 import { DbtLogo, MstcLogo } from '../components/BrandLogos';
 
 export const AboutPage: React.FC = () => {
@@ -19,39 +8,6 @@ export const AboutPage: React.FC = () => {
     { no: 1, name: 'นาย ซานซาน', authorId: 'author-3', role: 'ออกแบบ UI/UX & สื่อดิจิทัล Responsive' },
     { no: 2, name: 'นาย ตรีเทพ วังสิงห์', authorId: 'author-2', role: 'ระบบจัดการข้อมูล & การทดสอบระบบ' },
     { no: 3, name: 'นาย พงษ์', authorId: 'author-1', role: 'สถาปัตยกรรมระบบ & พัฒนาเว็บแอปพลิเคชัน' },
-  ];
-
-  const userGroups = [
-    {
-      title: '1. ผู้เยี่ยมชมทั่วไป (Guest)',
-      icon: Users,
-      color: 'bg-sky-50 text-sky-700 border-sky-200',
-      points: [
-        'สืบค้นผลงานจากหน้าแรกและคลังผลงานทั้งหมดด้วยตัวกรองแบบผสาน',
-        'เปิดหน้าต่างดูย่อ (Quick View) หรืออ่านรายละเอียดโครงงานฉบับเต็ม',
-        'กดดูโปรไฟล์และประวัติผลงานของผู้จัดทำแต่ละคนได้ทันทีโดยไม่ต้องเข้าสู่ระบบ',
-      ],
-    },
-    {
-      title: '2. นักศึกษา (Student)',
-      icon: GraduationCap,
-      color: 'bg-teal-50 text-teal-700 border-teal-200',
-      points: [
-        'ลงทะเบียนและเข้าสู่ระบบด้วยรหัสนักศึกษาและรหัสผ่าน (ไม่ต้องใช้อีเมล)',
-        'บันทึกผลงานที่สนใจลงรายการดาว (Star) และติดตามผู้จัดทำพร้อมดูช่องทางติดต่อ',
-        'ดาวน์โหลดไฟล์เอกสารแนบ และจัดการรูปโปรไฟล์/ข้อมูลส่วนตัวในหน้าโปรไฟล์ของฉัน',
-      ],
-    },
-    {
-      title: '3. เจ้าหน้าที่ / อาจารย์ / คณะกรรมการ (Staff)',
-      icon: ShieldCheck,
-      color: 'bg-indigo-50 text-indigo-700 border-indigo-200',
-      points: [
-        'ติดตามสถิติภาพรวมผลงานตามสถานะผ่านแดชบอร์ดผู้ดูแลระบบ',
-        'เพิ่ม แก้ไข ลบ และเปลี่ยนสถานะโครงงาน พร้อมแนบแกลเลอรีและเอกสาร',
-        'ตรวจทานผลงานที่รออนุมัติ บันทึกหมายเหตุส่งกลับแก้ไข หรืออนุมัติเผยแพร่สู่สาธารณะ',
-      ],
-    },
   ];
 
   return (
@@ -73,76 +29,41 @@ export const AboutPage: React.FC = () => {
         </p>
       </section>
 
-      {/* Background & Objectives */}
+      <section className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-6 sm:p-8 shadow-2xs space-y-3">
+        <h2 className="text-xl font-bold text-slate-900 dark:text-white">ความเป็นมาและความสำคัญของปัญหา</h2>
+        <p className="text-sm sm:text-base leading-relaxed text-slate-700 dark:text-slate-300">
+          นักเรียนและนักศึกษาวิทยาลัยเทคนิคแม่สอดจัดทำโครงงาน ผลงานวิชาการ และสิ่งประดิษฐ์เพื่อแสดงความรู้และทักษะที่ได้รับจากการศึกษา
+          เมื่อผลงานเพิ่มขึ้นในแต่ละปี การจัดเก็บเอกสารและไฟล์แยกกันทำให้รวบรวมและค้นหาข้อมูลได้ยาก
+          ผู้ที่ต้องการศึกษาผลงานของรุ่นพี่หรือแผนกอื่นจึงอาจเข้าถึงข้อมูลได้ไม่ทั่วถึง
+        </p>
+        <p className="text-sm sm:text-base leading-relaxed text-slate-700 dark:text-slate-300">
+          คณะผู้จัดทำจึงมีแนวคิดพัฒนาเว็บไซต์ฐานข้อมูลโครงงานสาขาเทคโนโลยีธุรกิจดิจิทัล วิทยาลัยเทคนิคแม่สอด
+          เพื่อรวบรวม จัดเก็บ และเผยแพร่ข้อมูลโครงงานในแหล่งเดียว จัดหมวดหมู่และค้นหาตามแผนกสาขาวิชา
+          พร้อมแสดงรายละเอียดผลงานและข้อมูลผู้จัดทำ ช่วยให้นักเรียน นักศึกษา และบุคลากรศึกษาผลงานที่ผ่านมาและนำไปพัฒนาต่อยอดได้
+        </p>
+      </section>
+
       <section className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-7 shadow-2xs space-y-3">
-          <div className="inline-flex items-center gap-2 rounded-xl bg-blue-50 px-3 py-1.5 text-xs font-bold text-blue-700">
-            <BookOpen className="h-4 w-4" />
-            ที่มาและความสำคัญ
-          </div>
-          <h2 className="text-base sm:text-xl font-bold leading-snug text-slate-900">ยกระดับคลังความรู้โครงงานสู่ระบบดิจิทัล</h2>
-          <p className="text-sm text-slate-700 leading-relaxed">
-            ในแต่ละปีการศึกษา นักเรียนและนักศึกษาสาขาเทคโนโลยีธุรกิจดิจิทัล วิทยาลัยเทคนิคแม่สอด
-            ได้สร้างสรรค์โครงงานวิชาชีพ สิ่งประดิษฐ์ และนวัตกรรมดิจิทัลจำนวนมาก เว็บไซต์นี้จึงถูกพัฒนาขึ้นเพื่อรวบรวมข้อมูลโครงงาน
-            บทคัดย่อ เอกสารแนบ และคณะผู้จัดทำไว้ในระบบกลางที่สืบค้นได้สะดวก ลดการสูญหายของเอกสารรูปเล่ม
-            และเปิดโอกาสให้รุ่นน้องและผู้สนใจศึกษาต่อยอดได้ทุกที่ทุกเวลา
-          </p>
-        </div>
-
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-7 shadow-2xs space-y-3">
+        <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-6 sm:p-7 shadow-2xs space-y-3">
           <div className="inline-flex items-center gap-2 rounded-xl bg-teal-50 px-3 py-1.5 text-xs font-bold text-teal-700">
-            <Target className="h-4 w-4" />
-            วัตถุประสงค์ของระบบ
+            <Target className="h-4 w-4" /> วัตถุประสงค์ของโครงงาน
           </div>
-          <h2 className="text-xl font-bold text-slate-900">เป้าหมายหลักในการพัฒนา</h2>
-          <ul className="space-y-2.5 text-sm text-slate-700">
-            <li className="flex items-start gap-2.5">
-              <Compass className="h-4 w-4 text-teal-600 shrink-0 mt-1" />
-              <span>เป็นศูนย์กลางจัดเก็บและเผยแพร่ผลงานโครงงาน สิ่งประดิษฐ์ และนวัตกรรมอย่างเป็นมาตรฐาน</span>
-            </li>
-            <li className="flex items-start gap-2.5">
-              <Layers className="h-4 w-4 text-blue-600 shrink-0 mt-1" />
-              <span>อำนวยความสะดวกในการสืบค้นด้วยคำสำคัญและตัวกรองหลายมิติ ทั้งระดับ ปวช. และ ปวส.</span>
-            </li>
-            <li className="flex items-start gap-2.5">
-              <Award className="h-4 w-4 text-amber-500 shrink-0 mt-1" />
-              <span>มีระบบตรวจทานและอนุมัติผลงานโดยอาจารย์และคณะกรรมการเพื่อรับรองคุณภาพก่อนเผยแพร่</span>
-            </li>
-          </ul>
+          <ol className="list-decimal pl-5 space-y-2 text-sm sm:text-base leading-relaxed text-slate-700 dark:text-slate-300">
+            <li>เพื่อสร้างเว็บไซต์ฐานข้อมูลโครงงานสาขาเทคโนโลยีธุรกิจดิจิทัล วิทยาลัยเทคนิคแม่สอด</li>
+            <li>เพื่อศึกษาความพึงพอใจของผู้ใช้งานเว็บไซต์ฐานข้อมูลโครงงานสาขาเทคโนโลยีธุรกิจดิจิทัล วิทยาลัยเทคนิคแม่สอด</li>
+          </ol>
+        </div>
+        <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-6 sm:p-7 shadow-2xs space-y-3">
+          <div className="inline-flex items-center gap-2 rounded-xl bg-blue-50 px-3 py-1.5 text-xs font-bold text-blue-700">
+            <Award className="h-4 w-4" /> ประโยชน์ที่คาดว่าจะได้รับ
+          </div>
+          <ol className="list-decimal pl-5 space-y-2 text-sm sm:text-base leading-relaxed text-slate-700 dark:text-slate-300">
+            <li>ได้เว็บไซต์ฐานข้อมูลโครงงานสาขาเทคโนโลยีธุรกิจดิจิทัล วิทยาลัยเทคนิคแม่สอด สำหรับรวบรวม จัดเก็บ และเผยแพร่ข้อมูลผลงานวิชาการและสิ่งประดิษฐ์อย่างเป็นระบบ</li>
+            <li>ทราบระดับความพึงพอใจของผู้ใช้งานเว็บไซต์ เพื่อนำผลการประเมินไปเป็นแนวทางปรับปรุงและพัฒนาเว็บไซต์</li>
+          </ol>
         </div>
       </section>
-
-      {/* 3 User Scope Groups */}
-      <section className="space-y-5">
-        <div>
-          <h2 className="text-2xl font-extrabold text-slate-900">ขอบเขตการใช้งาน 3 กลุ่มผู้ใช้งาน</h2>
-          <p className="text-sm text-slate-600 mt-1">ออกแบบสิทธิ์และประสบการณ์ใช้งานให้เหมาะสมกับบทบาทของแต่ละกลุ่ม</p>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {userGroups.map((group) => {
-            const Icon = group.icon;
-            return (
-              <div key={group.title} className="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs space-y-4">
-                <div className={`inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-sm font-bold ${group.color}`}>
-                  <Icon className="h-4 w-4" />
-                  {group.title}
-                </div>
-                <ul className="space-y-2.5 text-sm text-slate-700">
-                  {group.points.map((pt, i) => (
-                    <li key={i} className="flex items-start gap-2 leading-relaxed">
-                      <UserCheck className="h-4 w-4 text-emerald-600 shrink-0 mt-1" />
-                      <span>{pt}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* Website Creators */}
+{/* Website Creators */}
       <section className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-2xs space-y-6">
         <div>
           <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-blue-700">

@@ -5,11 +5,9 @@ import {
   ArrowRight,
   CheckCircle2,
   Clock,
-  Eye,
   FileEdit,
   FolderKanban,
   PlusCircle,
-  Star,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { formatThaiDate, getStatusBadge } from '../../utils/helpers';
@@ -146,23 +144,7 @@ export const AdminDashboardPage: React.FC = () => {
             ))}
           </div>
 
-          <div className="grid grid-cols-2 gap-3 pt-4 border-t border-slate-100 text-xs">
-            <div className="rounded-xl bg-slate-50 p-3 flex items-center gap-2.5">
-              <Eye className="h-4 w-4 text-blue-600" />
-              <div>
-                <p className="text-slate-500">ยอดเข้าชมรวม</p>
-                <p className="text-base font-extrabold text-slate-900">{stats.totalViews.toLocaleString()}</p>
-              </div>
-            </div>
-            <div className="rounded-xl bg-slate-50 p-3 flex items-center gap-2.5">
-              <Star className="h-4 w-4 text-amber-500" />
-              <div>
-                <p className="text-slate-500">ยอดบันทึกดาวรวม</p>
-                <p className="text-base font-extrabold text-slate-900">{stats.totalStars.toLocaleString()}</p>
-              </div>
-            </div>
-          </div>
-        </section>
+          </section>
 
         {/* Pending Approval Queue */}
         <section className="lg:col-span-7 rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs space-y-4">
