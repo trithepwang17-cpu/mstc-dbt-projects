@@ -1,17 +1,60 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { GraduationCap, KeyRound, Lock, UserCheck, UserPlus, X } from 'lucide-react';
+import { Eye, EyeOff, GraduationCap, KeyRound, Lock, UserCheck, UserPlus, X } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { EducationLevel } from '../types';
+
+const PasswordVisibilityButton: React.FC<{ visible: boolean; setVisible: (value: boolean) => void }> = ({ visible, setVisible }) => (
+  <button
+    type="button"
+    aria-label="กดค้างเพื่อดูรหัสผ่าน"
+    className="absolute right-1 top-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:text-blue-700 focus-visible:ring-2 focus-visible:ring-blue-500 touch-none select-none"
+    onPointerDown={(e) => {
+      if (e.button !== 0) return;
+      e.preventDefault();
+      e.currentTarget.setPointerCapture(e.pointerId);
+      setVisible(true);
+    }}
+    onPointerUp={() => setVisible(false)}
+    onPointerCancel={() => setVisible(false)}
+    onLostPointerCapture={() => setVisible(false)}
+    onBlur={() => setVisible(false)}
+    onKeyDown={(e) => {
+      if (e.key === ' ' || e.key === 'Enter') {
+        e.preventDefault();
+        setVisible(true);
+      }
+    }}
+    onKeyUp={(e) => {
+      if (e.key === ' ' || e.key === 'Enter') {
+        e.preventDefault();
+        setVisible(false);
+      }
+    }}
+  >
+    {visible ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
+  </button>
+);
 
 export const AuthGateModal: React.FC = () => {
   const { authModalOpen, closeAuthModal, pendingAction, loginStudent, registerStudent } = useApp();
   const [tab, setTab] = useState<'login' | 'register'>('login');
   const [studentCode, setStudentCode] = useState('');
   const [password, setPassword] = useState('');
+  const [passwordVisible, setPasswordVisible] = useState(false);
   const [name, setName] = useState('');
   const [level, setLevel] = useState<EducationLevel>('ปวช.');
   const [classroom, setClassroom] = useState('ปวช.3/1');
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    setPasswordVisible(false);
+  }, [authModalOpen, tab]);
+
+  useEffect(() => {
+    const hide = () => setPasswordVisible(false);
+    window.addEventListener('blur', hide);
+    return () => window.removeEventListener('blur', hide);
+  }, []);
 
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
@@ -193,14 +236,15 @@ export const AuthGateModal: React.FC = () => {
                   <input
                     id="auth-login-password"
                     name="password"
-                    type="password"
+                    type={passwordVisible ? "text" : "password"}
                     autoComplete="current-password"
                     required
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="กรอกรหัสผ่านของคุณ"
-                    className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 pl-10 pr-3.5 py-2.5 text-sm focus:border-blue-600 focus:ring-2 focus:ring-blue-100 dark:focus:ring-blue-900/40 outline-hidden"
+                    className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 pl-10 pr-11 py-2.5 text-sm focus:border-blue-600 focus:ring-2 focus:ring-blue-100 dark:focus:ring-blue-900/40 outline-hidden"
                   />
+                  <PasswordVisibilityButton visible={passwordVisible} setVisible={setPasswordVisible} />
                 </div>
               </div>
 
@@ -275,18 +319,21 @@ export const AuthGateModal: React.FC = () => {
               </div>
               <div>
                 <label htmlFor="auth-register-password" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">ตั้งรหัสผ่าน *</label>
-                <input
+                <div className="relative">
+                  <input
                   id="auth-register-password"
                   name="password"
-                  type="password"
+                  type={passwordVisible ? "text" : "password"}
                   autoComplete="new-password"
                   required
                   minLength={4}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="อย่างน้อย 4 ตัวอักษร"
-                  className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 px-3.5 py-2 text-sm focus:border-blue-600 focus:ring-2 focus:ring-blue-100 dark:focus:ring-blue-900/40 outline-hidden"
+                  className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 pl-3.5 pr-11 py-2 text-sm focus:border-blue-600 focus:ring-2 focus:ring-blue-100 dark:focus:ring-blue-900/40 outline-hidden"
                 />
+                  <PasswordVisibilityButton visible={passwordVisible} setVisible={setPasswordVisible} />
+                </div>
               </div>
               <button
                 type="submit"
