@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Camera, SwitchCamera, Images, RotateCw, Trash2, ArrowUp, ArrowDown, Download, Save, FileText, ScanLine, X } from 'lucide-react';
 import { api } from '../../api';
 import type { ScannedDocument } from '../../types';
+import { loadScanner, detectPaper, extractDocument } from '../../utils/paperScanner';
 
 type Point = { x: number; y: number };
 type Corners = [Point, Point, Point, Point];
@@ -16,93 +17,14 @@ const validCorners = (points: Corners) => polygonArea(points) > 0.01 && points.e
   Number.isFinite(point.x) && Number.isFinite(point.y) && point.x >= 0 && point.x <= 1 && point.y >= 0 && point.y <= 1
   && cross(point, points[(i + 1) % 4], points[(i + 2) % 4]) > 0.0001);
 
-function convexHull(points: Point[]): Point[] {
-  points.sort((a, b) => a.x - b.x || a.y - b.y);
-  const lower: Point[] = [], upper: Point[] = [];
-  for (const point of points) {
-    while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], point) <= 0) lower.pop();
-    lower.push(point);
-  }
-  for (let i = points.length - 1; i >= 0; i--) {
-    const point = points[i];
-    while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], point) <= 0) upper.pop();
-    upper.push(point);
-  }
-  lower.pop(); upper.pop();
-  return [...lower, ...upper];
-}
-
-export function detectDocumentCorners(source: CanvasImageSource, sourceWidth: number, sourceHeight: number, maxSize = 640): Corners | null {
-  const scale = Math.min(1, maxSize / Math.max(sourceWidth, sourceHeight));
-  const width = Math.max(3, Math.round(sourceWidth * scale)), height = Math.max(3, Math.round(sourceHeight * scale));
-  const canvas = document.createElement('canvas'); canvas.width = width; canvas.height = height;
-  const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
-  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, width, height); ctx.drawImage(source, 0, 0, width, height);
-  const rgba = ctx.getImageData(0, 0, width, height).data;
-  const gray = new Uint8Array(width * height), blurred = new Uint8Array(width * height);
-  for (let i = 0; i < gray.length; i++) gray[i] = (rgba[i * 4] * 77 + rgba[i * 4 + 1] * 150 + rgba[i * 4 + 2] * 29) / 256;
-  for (let y = 1; y < height - 1; y++) for (let x = 1; x < width - 1; x++) {
-    const i = y * width + x;
-    blurred[i] = (gray[i - width - 1] + gray[i - width] * 2 + gray[i - width + 1]
-      + gray[i - 1] * 2 + gray[i] * 4 + gray[i + 1] * 2
-      + gray[i + width - 1] + gray[i + width] * 2 + gray[i + width + 1]) / 16;
-  }
-  const gradients = new Uint16Array(gray.length);
-  let total = 0;
-  for (let y = 2; y < height - 2; y++) for (let x = 2; x < width - 2; x++) {
-    const i = y * width + x;
-    const gx = -blurred[i - width - 1] + blurred[i - width + 1] - 2 * blurred[i - 1] + 2 * blurred[i + 1] - blurred[i + width - 1] + blurred[i + width + 1];
-    const gy = -blurred[i - width - 1] - 2 * blurred[i - width] - blurred[i - width + 1] + blurred[i + width - 1] + 2 * blurred[i + width] + blurred[i + width + 1];
-    gradients[i] = Math.abs(gx) + Math.abs(gy); total += gradients[i];
-  }
-  const threshold = Math.max(45, total / gray.length * 2.5);
-  const edges = new Uint8Array(gray.length);
-  for (let y = 2; y < height - 2; y++) for (let x = 2; x < width - 2; x++) {
-    const i = y * width + x;
-    if (gradients[i] < threshold) continue;
-    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) edges[i + dy * width + dx] = 1;
-  }
-  const queue = new Int32Array(gray.length);
-  let best: Corners | null = null, bestScore = 0;
-  for (let start = 0; start < edges.length; start++) {
-    if (!edges[start]) continue;
-    let head = 0, tail = 1;
-    queue[0] = start; edges[start] = 0;
-    let minX = width, minY = height, maxX = 0, maxY = 0;
-    while (head < tail) {
-      const i = queue[head++], x = i % width, y = Math.floor(i / width);
-      minX = Math.min(minX, x); maxX = Math.max(maxX, x); minY = Math.min(minY, y); maxY = Math.max(maxY, y);
-      for (const next of [x > 0 ? i - 1 : -1, x < width - 1 ? i + 1 : -1, y > 0 ? i - width : -1, y < height - 1 ? i + width : -1]) {
-        if (next >= 0 && edges[next]) { edges[next] = 0; queue[tail++] = next; }
-      }
-    }
-    if (tail < 100 || maxX - minX < width * 0.15 || maxY - minY < height * 0.15) continue;
-    const points: Point[] = [];
-    for (let i = 0; i < tail; i++) points.push({ x: (queue[i] % width) / (width - 1), y: Math.floor(queue[i] / width) / (height - 1) });
-    const hull = convexHull(points), hullArea = polygonArea(hull);
-    if (hullArea < 0.1 || hullArea > 0.95) continue;
-    const quad = [...hull];
-    while (quad.length > 4) {
-      let remove = 0, smallest = Infinity;
-      for (let i = 0; i < quad.length; i++) {
-        const area = Math.abs(cross(quad[(i + quad.length - 1) % quad.length], quad[i], quad[(i + 1) % quad.length]));
-        if (area < smallest) { smallest = area; remove = i; }
-      }
-      quad.splice(remove, 1);
-    }
-    if (quad.length !== 4 || polygonArea(quad) / hullArea < 0.85) continue;
-    let first = 0;
-    for (let i = 1; i < 4; i++) if (quad[i].x + quad[i].y < quad[first].x + quad[first].y) first = i;
-    const corners = Array.from({ length: 4 }, (_, i) => quad[(first + i) % 4]) as Corners;
-    if (!validCorners(corners)) continue;
-    const nearBorder = corners.filter(point => point.x < 0.02 || point.y < 0.02 || point.x > 0.98 || point.y > 0.98).length;
-    const score = polygonArea(corners) * (1 - nearBorder * 0.15);
-    if (score > bestScore) { best = corners; bestScore = score; }
-  }
-  return best;
+export function detectDocumentCorners(source: CanvasImageSource, width: number, height: number): Corners | null {
+  const detected = detectPaper(source, width, height);
+  return detected && validCorners(detected.corners) ? detected.corners : null;
 }
 
 export function rectifyDocument(img: HTMLImageElement, corners: Corners, maxSize: number): HTMLCanvasElement {
+  const extracted = validCorners(corners) && extractDocument(img, img.naturalWidth, img.naturalHeight, corners);
+  if (extracted) return extracted;
   if (!validCorners(corners)) throw new Error('กรอบเอกสารไม่ถูกต้อง กรุณาปรับจุดทั้งสี่ใหม่');
   const scale = Math.min(1, maxSize / Math.max(img.naturalWidth, img.naturalHeight));
   const source = document.createElement('canvas');
@@ -186,7 +108,7 @@ async function makePdf(pages: Page[]): Promise<Blob> {
   return new Blob(chunks, { type: 'application/pdf' });
 }
 
-function CameraCapture({ onCapture, onClose }: { onCapture: (blob: Blob) => void; onClose: () => void }) {
+function CameraCapture({ onCapture, onClose }: { onCapture: (blob: Blob, corners?: Corners) => void; onClose: () => void }) {
   const dialogRef = useRef<HTMLDialogElement>(null), videoRef = useRef<HTMLVideoElement>(null), alive = useRef(false);
   const [ready, setReady] = useState(false), [capturing, setCapturing] = useState(false);
   const [cameraError, setCameraError] = useState(''), [attempt, setAttempt] = useState(0);
@@ -225,31 +147,73 @@ function CameraCapture({ onCapture, onClose }: { onCapture: (blob: Blob) => void
     queueMicrotask(() => { if (active) void open(); });
     return () => { active = false; alive.current = false; stream?.getTracks().forEach(track => { track.onended = null; track.stop(); }); };
   }, [attempt, facingMode]);
+  const [isCvLoaded, setIsCvLoaded] = useState(false);
+  const [cvError, setCvError] = useState('');
+  const [autoCapture, setAutoCapture] = useState(false);
+  const overlayRef = useRef<HTMLCanvasElement>(null);
+  const captureRef = useRef<() => Promise<void>>(async () => {});
+  const latestCorners = useRef<Corners | null>(null);
   useEffect(() => {
-    if (!ready) return;
-    const detect = () => {
-      const video = videoRef.current;
-      if (!video || video.readyState < 2) return;
-      try { setCorners(detectDocumentCorners(video, video.videoWidth, video.videoHeight, 384)); }
-      catch { setCorners(null); }
+    let active = true;
+    loadScanner().then(() => { if (active) setIsCvLoaded(true); })
+      .catch(() => { if (active) setCvError('โหลดระบบตรวจขอบไม่สำเร็จ ยังถ่ายภาพและปรับมุมเองได้'); });
+    return () => { active = false; };
+  }, []);
+  useEffect(() => {
+    if (!ready || !isCvLoaded) return;
+    let frame = 0, last = 0, stableSince = 0, fired = false;
+    let previous: Corners | null = null;
+    const tick = (now: number) => {
+      if (now - last >= 140) {
+        last = now;
+        const video = videoRef.current;
+        let found: ReturnType<typeof detectPaper> = null;
+        try {
+          if (video && video.readyState >= 2) found = detectPaper(video, video.videoWidth, video.videoHeight, true);
+        } catch { /* Manual capture remains available. */ }
+        const next = found?.corners ?? null;
+        const valid = next && validCorners(next) ? next : null;
+        latestCorners.current = valid;
+        setCorners(valid);
+        const overlay = overlayRef.current;
+        if (overlay) {
+          const ctx = overlay.getContext('2d');
+          ctx?.clearRect(0, 0, overlay.width, overlay.height);
+          if (found?.overlay && valid && ctx) {
+            overlay.width = found.overlay.width; overlay.height = found.overlay.height;
+            ctx.drawImage(found.overlay, 0, 0);
+          }
+        }
+        const stable = valid && previous && valid.every((p, i) =>
+          Math.hypot(p.x - previous![i].x, p.y - previous![i].y) < 0.018);
+        if (!stable) stableSince = valid ? now : 0;
+        if (autoCapture && valid && stable && stableSince && now - stableSince >= 900 && !fired) {
+          fired = true; void captureRef.current();
+        }
+        previous = valid;
+      }
+      frame = requestAnimationFrame(tick);
     };
-    detect();
-    const interval = window.setInterval(detect, 700);
-    return () => window.clearInterval(interval);
-  }, [ready, dimensions.width, dimensions.height]);
+    frame = requestAnimationFrame(tick);
+    return () => { cancelAnimationFrame(frame); latestCorners.current = null; };
+  }, [ready, isCvLoaded, autoCapture, facingMode]);
   const capture = async () => {
     const video = videoRef.current;
     if (!video || !ready || !video.videoWidth || capturing) return;
     setCapturing(true);
     try {
-      const scale = Math.min(1, 2400 / Math.max(video.videoWidth, video.videoHeight));
+      const scale = 1;
       const canvas = document.createElement('canvas'); canvas.width = Math.round(video.videoWidth * scale); canvas.height = Math.round(video.videoHeight * scale);
       canvas.getContext('2d')!.drawImage(video, 0, 0, canvas.width, canvas.height);
       const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob(value => value ? resolve(value) : reject(new Error('ถ่ายภาพไม่สำเร็จ')), 'image/jpeg', 0.95));
-      if (alive.current) onCapture(blob);
+      if (alive.current) {
+        const detected = detectPaper(canvas, canvas.width, canvas.height)?.corners;
+        onCapture(blob, detected && validCorners(detected) ? detected : latestCorners.current ?? undefined);
+      }
     } catch { if (alive.current) setCameraError('ถ่ายภาพไม่สำเร็จ กรุณาลองใหม่'); }
     finally { if (alive.current) setCapturing(false); }
   };
+  captureRef.current = capture;
   return <dialog ref={dialogRef} aria-labelledby="scanner-camera-title" onCancel={event => { event.preventDefault(); onClose(); }} className="fixed inset-0 m-auto max-h-[90dvh] w-[min(94vw,48rem)] overflow-y-auto rounded-2xl bg-white p-5 text-slate-900 shadow-2xl backdrop:bg-slate-950/70 dark:bg-slate-900 dark:text-slate-100">
     <div className="mb-3 flex items-center justify-between gap-3">
       <h2 id="scanner-camera-title" className="text-xl font-bold">กล้องสแกนเอกสาร</h2>
@@ -261,7 +225,7 @@ function CameraCapture({ onCapture, onClose }: { onCapture: (blob: Blob) => void
         const video = videoRef.current!;
         if (video.videoWidth && video.videoHeight) { setDimensions({ width: video.videoWidth, height: video.videoHeight }); setReady(true); }
       }}/>
-      {ready && corners && <svg className="pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true"><polygon points={corners.map(point => `${point.x * 1000},${point.y * 1000}`).join(' ')} fill="none" stroke="#34d399" strokeWidth="3" vectorEffect="non-scaling-stroke"/></svg>}
+      {ready && <canvas ref={overlayRef} className="pointer-events-none absolute inset-0 h-full w-full object-contain" aria-hidden="true" />}
         <button type="button" disabled={capturing} aria-label="สลับกล้องหน้าหลัง" title="สลับกล้องหน้าหลัง"
           className="absolute bottom-3 right-3 flex h-11 w-11 items-center justify-center rounded-full bg-black/65 text-white shadow-md hover:bg-black/85 focus-visible:outline-2 focus-visible:outline-white"
           onClick={() => {
@@ -272,6 +236,12 @@ function CameraCapture({ onCapture, onClose }: { onCapture: (blob: Blob) => void
           <SwitchCamera size={22} aria-hidden="true" />
         </button>
     </div>
+    {!isCvLoaded && <p role="status" className="mt-2 text-sm">{cvError || 'กำลังโหลดระบบตรวจขอบ…'}</p>}
+    <label className="mt-3 inline-flex items-center gap-2 text-sm font-semibold">
+      <input type="checkbox" checked={autoCapture} disabled={!isCvLoaded || capturing}
+        onChange={event => setAutoCapture(event.target.checked)} />
+      ถ่ายอัตโนมัติเมื่อกรอบนิ่ง
+    </label>
     {cameraError ? <p role="alert" className="mt-3 text-sm text-red-600 dark:text-red-400">{cameraError}</p>
       : <p role="status" className="mt-3 text-sm text-slate-600 dark:text-slate-300">{!ready ? 'กำลังเปิดกล้อง กรุณากดอนุญาตเมื่อเบราว์เซอร์ถาม' : corners ? 'พบขอบเอกสารโดยประมาณ ตรวจให้ครบทั้งสี่มุมแล้วกดถ่ายภาพ' : 'ยังไม่พบขอบชัดเจน ถ่ายภาพแล้วปรับกรอบเองได้'}</p>}
     <div className="mt-4 flex flex-wrap gap-3">
@@ -362,6 +332,7 @@ function downloadPdf(blob: Blob, name: string) {
 }
 
 export const DocumentScannerPage: React.FC = () => {
+  useEffect(() => { void loadScanner().catch(() => {}); }, []);
   const [pages, setPages] = useState<Page[]>([]);
   const [name, setName] = useState('เอกสารสแกน');
   const [busy, setBusy] = useState<'download' | 'save' | null>(null);
@@ -410,10 +381,10 @@ export const DocumentScannerPage: React.FC = () => {
       if (mounted.current) { setPages(p => [...p, ...added]); if (added[0]) setEditingId(added[0].id); }
     } finally { if (mounted.current) setAdding(false); }
   };
-  const addCapture = (blob: Blob) => {
+  const addCapture = (blob: Blob, corners?: Corners) => {
     if (!mounted.current) return;
-    const page: Page = { id: crypto.randomUUID(), url: URL.createObjectURL(blob), rotation: 0, crop: 0 };
-    pageUrls.current.add(page.url); setPages(current => [...current, page]); setCameraOpen(false); setEditingId(page.id); setError(''); setNotice('');
+    const page: Page = { id: crypto.randomUUID(), url: URL.createObjectURL(blob), rotation: 0, crop: 0, corners };
+    pageUrls.current.add(page.url); setPages(current => [...current, page]); setCameraOpen(false); setEditingId(corners ? null : page.id); setError(''); setNotice('');
   };
   const update = (id: string, patch: Partial<Page>) => setPages(p => p.map(x => x.id === id ? { ...x, ...patch } : x));
   const move = (index: number, delta: number) => setPages(p => {
