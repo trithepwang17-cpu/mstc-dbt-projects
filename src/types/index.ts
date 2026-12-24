@@ -51,6 +51,15 @@ export interface ProjectAttachment {
   contentSummary?: string;
 }
 
+export interface ScannedDocument {
+  id: string;
+  name: string;
+  pageCount: number;
+  size: number;
+  createdBy: string;
+  createdAt: string;
+}
+
 export interface ReviewNote {
   id: string;
   reviewerName: string;

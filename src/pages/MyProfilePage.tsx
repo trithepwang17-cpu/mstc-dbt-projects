@@ -1,3 +1,4 @@
+import { formStyles } from '../utils/formStyles';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
@@ -24,6 +25,7 @@ type ProfileTab = 'edit' | 'starred' | 'coauthored' | 'password';
 export const MyProfilePage: React.FC = () => {
   const {
     currentStudent,
+    currentStaff,
     projects,
     authors,
     openAuthModal,
@@ -97,6 +99,40 @@ export const MyProfilePage: React.FC = () => {
     setSearchParams({ tab });
   };
 
+  if (currentStaff && (!currentStudent || searchParams.get('type') === 'staff')) {
+    return (
+      <div className="mx-auto max-w-2xl px-4 py-10 sm:py-16">
+        <section className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-6 sm:p-8 shadow-sm space-y-5">
+          <div className="flex items-center gap-4">
+            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#0f294a] to-teal-600 text-xl font-bold text-white">
+              {getInitials(currentStaff.name)}
+            </div>
+            <div className="min-w-0">
+              <p className="text-sm font-semibold text-teal-700 dark:text-teal-300">โปรไฟล์อาจารย์ / เจ้าหน้าที่</p>
+              <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white break-words">{currentStaff.name}</h1>
+            </div>
+          </div>
+          <dl className="grid gap-3 sm:grid-cols-2">
+            <div className="rounded-xl bg-slate-50 dark:bg-slate-800 p-4">
+              <dt className="text-xs text-slate-500 dark:text-slate-400">บทบาท</dt>
+              <dd className="mt-1 font-semibold text-slate-900 dark:text-white">{currentStaff.roleLabel}</dd>
+            </div>
+            <div className="rounded-xl bg-slate-50 dark:bg-slate-800 p-4">
+              <dt className="text-xs text-slate-500 dark:text-slate-400">ตำแหน่ง</dt>
+              <dd className="mt-1 font-semibold text-slate-900 dark:text-white">{currentStaff.position || 'ยังไม่ระบุ'}</dd>
+            </div>
+          </dl>
+          <div className="flex flex-wrap gap-3">
+            <Link to="/admin" className="inline-flex items-center rounded-xl bg-teal-700 px-5 py-2.5 text-sm font-bold text-white hover:bg-teal-800">
+              ไปยังระบบเจ้าหน้าที่
+            </Link>
+            {currentStudent && <Link to="/profile?type=student" className="text-sm font-semibold text-blue-700 dark:text-sky-300">ดูโปรไฟล์นักศึกษา</Link>}
+          </div>
+        </section>
+      </div>
+    );
+  }
+
   if (!currentStudent) {
     return (
       <div className="mx-auto max-w-xl px-4 py-16">
@@ -104,7 +140,7 @@ export const MyProfilePage: React.FC = () => {
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-blue-50 text-blue-700">
             <Lock className="h-7 w-7" />
           </div>
-          <h1 className="text-2xl font-extrabold text-slate-900">โปรไฟล์ของฉัน (สำหรับนักศึกษา)</h1>
+          <h1 className="text-2xl font-extrabold text-slate-900">โปรไฟล์ของฉัน</h1>
           <p className="text-sm text-slate-600 leading-relaxed">
             กรุณาเข้าสู่ระบบหรือลงทะเบียนด้วย <strong>รหัสนักศึกษาและรหัสผ่าน</strong> (ไม่ต้องใช้อีเมล)
             เพื่อจัดการรูปโปรไฟล์ ข้อมูลส่วนตัว ดูรายการผลงานที่บันทึกไว้ และติดตามผลงานที่ร่วมจัดทำ
@@ -117,6 +153,11 @@ export const MyProfilePage: React.FC = () => {
             <LogIn className="h-4 w-4" />
             เข้าสู่ระบบ / ลงทะเบียนนักศึกษา
           </button>
+          <div>
+            <Link to="/staff/login" className="inline-flex items-center gap-2 text-sm font-semibold text-teal-700 hover:underline dark:text-teal-300">
+              <LogIn className="h-4 w-4" /> เข้าสู่ระบบอาจารย์ / เจ้าหน้าที่
+            </Link>
+          </div>
         </div>
       </div>
     );
@@ -172,10 +213,10 @@ export const MyProfilePage: React.FC = () => {
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+    <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8 py-5 sm:py-10">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8 items-start">
         {/* Left Column: Avatar Upload, Student ID, Class/Department, Joined Date */}
-        <aside className="lg:col-span-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs space-y-6">
+        <aside className="lg:col-span-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-6 shadow-2xs space-y-5 sm:space-y-6">
           <div className="flex flex-col items-center text-center">
             <div className="relative group">
               <div className="h-28 w-28 rounded-full overflow-hidden border-4 border-blue-100 bg-gradient-to-br from-[#0f294a] to-blue-600 flex items-center justify-center text-2xl font-extrabold text-white shadow-md">
@@ -252,7 +293,7 @@ export const MyProfilePage: React.FC = () => {
           <button
             type="button"
             onClick={logoutStudent}
-            className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-rose-200 bg-rose-50/70 py-2.5 text-sm font-semibold text-rose-700 hover:bg-rose-100 transition-colors cursor-pointer"
+            className="w-full min-h-11 inline-flex items-center justify-center gap-2 rounded-xl border border-rose-200 dark:border-rose-800 bg-rose-50/70 dark:bg-rose-950/40 py-2.5 text-sm font-semibold text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-950/70 transition-colors cursor-pointer"
           >
             <LogOut className="h-4 w-4" />
             ออกจากระบบ
@@ -260,8 +301,8 @@ export const MyProfilePage: React.FC = () => {
         </aside>
 
         {/* Right Column: Tabs */}
-        <div className="lg:col-span-8 rounded-2xl border border-slate-200 bg-white shadow-2xs overflow-hidden">
-          <div className="flex flex-wrap border-b border-slate-200 bg-slate-50/70">
+        <div className="lg:col-span-8 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xs overflow-hidden">
+          <div className="flex flex-nowrap overflow-x-auto no-scrollbar sm:flex-wrap border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50">
             {[
               { id: 'edit', label: 'แก้ไขข้อมูลส่วนตัว', icon: User },
               { id: 'starred', label: `ผลงานที่บันทึกไว้ (${starredProjects.length})`, icon: Star },
@@ -275,27 +316,30 @@ export const MyProfilePage: React.FC = () => {
                   key={t.id}
                   type="button"
                   onClick={() => switchTab(t.id as ProfileTab)}
-                  className={`inline-flex items-center gap-2 px-4 sm:px-5 py-3.5 text-xs sm:text-sm font-semibold border-b-2 transition-colors cursor-pointer ${
+                  className={`shrink-0 whitespace-nowrap min-h-11 inline-flex items-center gap-2 px-4 sm:px-5 py-3 text-xs sm:text-sm font-semibold border-b-2 transition-colors cursor-pointer ${
                     active
-                      ? 'border-blue-700 bg-white text-blue-700'
-                      : 'border-transparent text-slate-600 hover:text-slate-900'
+                      ? 'border-blue-700 dark:border-sky-400 bg-white dark:bg-slate-900 text-blue-700 dark:text-sky-400'
+                      : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
                   }`}
                 >
-                  <Icon className="h-4 w-4" />
+                  <Icon className="h-4 w-4 shrink-0" />
                   {t.label}
                 </button>
               );
             })}
           </div>
 
-          <div className="p-6">
+          <div className="p-4 sm:p-6">
             {activeTab === 'edit' && (
               <form onSubmit={handleProfileSave} className="space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="sm:col-span-2">
-                    <label className="block text-xs font-bold text-slate-700 mb-1.5">ชื่อ - นามสกุล</label>
+                    <label htmlFor="profile-name" className="block text-xs font-bold text-slate-700 mb-1.5">ชื่อ - นามสกุล</label>
                     <input
+                      id="profile-name"
+                      name="name"
                       type="text"
+                      autoComplete="name"
                       required
                       value={name}
                       onChange={(e) => setName(e.target.value)}
@@ -303,8 +347,10 @@ export const MyProfilePage: React.FC = () => {
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1.5">ระดับชั้น</label>
+                    <label htmlFor="profile-level" className="block text-xs font-bold text-slate-700 mb-1.5">ระดับชั้น</label>
                     <select
+                      id="profile-level"
+                      name="level"
                       value={level}
                       onChange={(e) => setLevel(e.target.value as EducationLevel)}
                       className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:border-blue-600 outline-hidden"
@@ -314,18 +360,22 @@ export const MyProfilePage: React.FC = () => {
                     </select>
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1.5">ห้องเรียน</label>
+                    <label htmlFor="profile-classroom" className="block text-xs font-bold text-slate-700 mb-1.5">ห้องเรียน</label>
                     <input
+                      id="profile-classroom"
+                      name="classroom"
                       type="text"
                       required
                       value={classroom}
                       onChange={(e) => setClassroom(e.target.value)}
-                      className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-blue-600 outline-hidden"
+                      className={formStyles.inputRegular}
                     />
                   </div>
                   <div className="sm:col-span-2">
-                    <label className="block text-xs font-bold text-slate-700 mb-1.5">แนะนำตัว / ความสนใจ</label>
+                    <label htmlFor="profile-bio" className="block text-xs font-bold text-slate-700 mb-1.5">แนะนำตัว / ความสนใจ</label>
                     <textarea
+                      id="profile-bio"
+                      name="bio"
                       rows={3}
                       value={bio}
                       onChange={(e) => setBio(e.target.value)}
@@ -333,43 +383,52 @@ export const MyProfilePage: React.FC = () => {
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1.5">Facebook</label>
+                    <label htmlFor="profile-facebook" className="block text-xs font-bold text-slate-700 mb-1.5">Facebook</label>
                     <input
+                      id="profile-facebook"
+                      name="facebook"
                       type="text"
                       value={facebook}
                       onChange={(e) => setFacebook(e.target.value)}
                       placeholder="เช่น facebook.com/username"
-                      className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-blue-600 outline-hidden"
+                      className={formStyles.inputCompact}
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1.5">LINE ID</label>
+                    <label htmlFor="profile-line" className="block text-xs font-bold text-slate-700 mb-1.5">LINE ID</label>
                     <input
+                      id="profile-line"
+                      name="line"
                       type="text"
                       value={line}
                       onChange={(e) => setLine(e.target.value)}
                       placeholder="เช่น @line_id"
-                      className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-blue-600 outline-hidden"
+                      className={formStyles.inputCompact}
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1.5">GitHub</label>
+                    <label htmlFor="profile-github" className="block text-xs font-bold text-slate-700 mb-1.5">GitHub</label>
                     <input
+                      id="profile-github"
+                      name="github"
                       type="text"
                       value={github}
                       onChange={(e) => setGithub(e.target.value)}
                       placeholder="เช่น github.com/username"
-                      className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-blue-600 outline-hidden"
+                      className={formStyles.inputCompact}
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1.5">ลิงก์พอร์ตโฟลิโอ</label>
+                    <label htmlFor="profile-portfolio" className="block text-xs font-bold text-slate-700 mb-1.5">ลิงก์พอร์ตโฟลิโอ</label>
                     <input
-                      type="text"
+                      id="profile-portfolio"
+                      name="portfolio"
+                      type="url"
+                      autoComplete="url"
                       value={portfolio}
                       onChange={(e) => setPortfolio(e.target.value)}
                       placeholder="https://..."
-                      className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-blue-600 outline-hidden"
+                      className={formStyles.inputCompact}
                     />
                   </div>
                 </div>
@@ -377,7 +436,7 @@ export const MyProfilePage: React.FC = () => {
                 <div className="pt-2">
                   <button
                     type="submit"
-                    className="inline-flex items-center gap-2 rounded-xl bg-blue-700 hover:bg-blue-800 px-5 py-2.5 text-sm font-bold text-white shadow-xs transition-colors cursor-pointer"
+                    className="w-full sm:w-auto min-h-11 inline-flex items-center justify-center gap-2 rounded-xl bg-blue-700 hover:bg-blue-800 focus:outline-hidden focus:ring-2 focus:ring-blue-400 px-5 py-2.5 text-sm font-bold text-white shadow-xs transition-colors cursor-pointer"
                   >
                     <Save className="h-4 w-4" />
                     บันทึกการเปลี่ยนแปลง
@@ -403,7 +462,7 @@ export const MyProfilePage: React.FC = () => {
                     </Link>
                   </div>
                 ) : (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="grid grid-cols-2 gap-2.5 sm:gap-4">
                     {starredProjects.map((proj) => (
                       <div key={proj.id} className="space-y-2">
                         <ProjectCard project={proj} compact />
@@ -432,7 +491,7 @@ export const MyProfilePage: React.FC = () => {
                     </p>
                   </div>
                 ) : (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="grid grid-cols-2 gap-2.5 sm:gap-4">
                     {coauthoredProjects.map((proj) => (
                       <ProjectCard key={proj.id} project={proj} compact />
                     ))}
@@ -444,45 +503,54 @@ export const MyProfilePage: React.FC = () => {
             {activeTab === 'password' && (
               <form onSubmit={handlePasswordSubmit} className="max-w-md space-y-4">
                 {passError && (
-                  <div className="rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-xs sm:text-sm text-rose-700">
+                  <div className="rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 px-3.5 py-2.5 text-xs sm:text-sm text-rose-700 dark:text-rose-300">
                     {passError}
                   </div>
                 )}
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1.5">รหัสผ่านปัจจุบัน</label>
+                  <label htmlFor="profile-old-password" className="block text-xs font-bold text-slate-700 mb-1.5">รหัสผ่านปัจจุบัน</label>
                   <input
+                    id="profile-old-password"
+                    name="oldPassword"
                     type="password"
+                    autoComplete="current-password"
                     required
                     value={oldPassword}
                     onChange={(e) => setOldPassword(e.target.value)}
-                    className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-blue-600 outline-hidden"
+                    className={formStyles.inputRegular}
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1.5">รหัสผ่านใหม่</label>
+                  <label htmlFor="profile-new-password" className="block text-xs font-bold text-slate-700 mb-1.5">รหัสผ่านใหม่</label>
                   <input
+                    id="profile-new-password"
+                    name="newPassword"
                     type="password"
+                    autoComplete="new-password"
                     required
                     minLength={4}
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
-                    className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-blue-600 outline-hidden"
+                    className={formStyles.inputRegular}
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1.5">ยืนยันรหัสผ่านใหม่</label>
+                  <label htmlFor="profile-confirm-password" className="block text-xs font-bold text-slate-700 mb-1.5">ยืนยันรหัสผ่านใหม่</label>
                   <input
+                    id="profile-confirm-password"
+                    name="confirmPassword"
                     type="password"
+                    autoComplete="new-password"
                     required
                     minLength={4}
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
-                    className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-blue-600 outline-hidden"
+                    className={formStyles.inputRegular}
                   />
                 </div>
                 <button
                   type="submit"
-                  className="inline-flex items-center gap-2 rounded-xl bg-blue-700 hover:bg-blue-800 px-5 py-2.5 text-sm font-bold text-white cursor-pointer"
+                  className="w-full sm:w-auto min-h-11 inline-flex items-center justify-center gap-2 rounded-xl bg-blue-700 hover:bg-blue-800 focus:outline-hidden focus:ring-2 focus:ring-blue-400 px-5 py-2.5 text-sm font-bold text-white cursor-pointer"
                 >
                   <KeyRound className="h-4 w-4" />
                   อัปเดตรหัสผ่าน

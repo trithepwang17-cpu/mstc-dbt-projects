@@ -6,7 +6,8 @@ import { bodyLimit } from 'hono/body-limit';
 import { secureHeaders } from 'hono/secure-headers';
 import { db } from './db.js';
 import { clearFails, createToken, hashPassword, isLocked, readToken, recordFail, verifyPassword, type SessionKind } from './auth.js';
-import { j, toAuthor, toCategory, toDepartment, toProject, toStaff, toStudent } from './mappers.js';
+import { j, toAuthor, toCategory, toDepartment, toProject, toScannedDocument, toStaff, toStudent } from './mappers.js';
+import { SCANNED_DOCUMENTS_SCHEMA_SQL } from './schema.js';
 import type { Row } from '@libsql/client';
 
 const isProd = process.env.NODE_ENV === 'production';
@@ -21,7 +22,7 @@ const app = new Hono();
 const today = () => new Date().toISOString().slice(0, 10);
 
 class HttpError extends Error {
-  constructor(public status: 400 | 401 | 403 | 404 | 409 | 429, message: string) { super(message); }
+  constructor(public status: 400 | 401 | 403 | 404 | 409 | 413 | 429, message: string) { super(message); }
 }
 
 // ---------- middleware ----------
@@ -141,6 +142,123 @@ app.get('/api/bootstrap', async (c) => {
     ...tax,
     currentStudent: student,
     currentStaff: staffRow ? toStaff(staffRow) : null,
+  });
+});
+
+// ---------- projects: ค้นหา กรอง เรียงลำดับ และแบ่งหน้าฝั่งเซิร์ฟเวอร์ ----------
+const LIST_COLUMNS =
+  'id, project_code, title, subtitle, type, category_id, department_name, level, academic_year, status, featured, cover_image, abstract, author_ids, advisor, technologies, views, stars_count, created_at, updated_at';
+
+app.get('/api/projects', async (c) => {
+  const staffRow = await currentStaffRow(c);
+  const isStaff = !!staffRow;
+
+  const rawPage = Number(c.req.query('page') ?? 1);
+  const rawPageSize = Number(c.req.query('pageSize') ?? 12);
+  const page = Number.isFinite(rawPage) && rawPage >= 1 ? Math.floor(rawPage) : 1;
+  const pageSize = Number.isFinite(rawPageSize) && rawPageSize >= 1 ? Math.min(48, Math.floor(rawPageSize)) : 12;
+
+  const q = s(c.req.query('q'), 200).toLowerCase();
+  const type = s(c.req.query('type'), 100);
+  const category = s(c.req.query('category'), 100);
+  const lvl = s(c.req.query('level'), 20);
+  const year = s(c.req.query('year'), 20);
+  const tech = s(c.req.query('tech'), 100);
+  const sort = s(c.req.query('sort'), 20);
+  const reqStatus = s(c.req.query('status'), 20);
+
+  const where: string[] = [];
+  const args: (string | number)[] = [];
+
+  // ผู้ใช้ทั่วไปเห็นเฉพาะ published; เจ้าหน้าที่สามารถกรองตามสถานะได้
+  if (!isStaff) {
+    where.push("status = 'published'");
+  } else if (reqStatus && reqStatus !== 'all' && ['published', 'pending', 'revision', 'draft'].includes(reqStatus)) {
+    where.push('status = ?');
+    args.push(reqStatus);
+  }
+
+  if (type && type !== 'all') {
+    where.push('type = ?');
+    args.push(type);
+  }
+  if (category && category !== 'all') {
+    where.push('category_id = ?');
+    args.push(category);
+  }
+  if (lvl && lvl !== 'all') {
+    where.push('level = ?');
+    args.push(lvl);
+  }
+  if (year && year !== 'all') {
+    where.push('academic_year = ?');
+    args.push(year);
+  }
+  if (tech && tech !== 'all') {
+    where.push('EXISTS (SELECT 1 FROM json_each(projects.technologies) WHERE value = ?)');
+    args.push(tech);
+  }
+  if (q) {
+    const like = `%${q}%`;
+    where.push(
+      `(LOWER(title) LIKE ? OR LOWER(subtitle) LIKE ? OR LOWER(project_code) LIKE ? OR LOWER(abstract) LIKE ? OR LOWER(advisor) LIKE ? OR LOWER(type) LIKE ? OR LOWER(technologies) LIKE ? OR EXISTS (SELECT 1 FROM authors a WHERE LOWER(a.name || ' ' || a.classroom) LIKE ? AND instr(projects.author_ids, '"' || a.id || '"') > 0))`
+    );
+    args.push(like, like, like, like, like, like, like, like);
+  }
+
+  const whereSql = where.length > 0 ? `WHERE ${where.join(' AND ')}` : '';
+  const orderSql =
+    sort === 'popular'
+      ? 'ORDER BY (views + stars_count * 5) DESC, created_at DESC, rowid DESC'
+      : sort === 'title'
+        ? 'ORDER BY title COLLATE NOCASE ASC, rowid DESC'
+        : 'ORDER BY created_at DESC, rowid DESC';
+
+  const countRes = await db.execute({ sql: `SELECT COUNT(*) AS total FROM projects ${whereSql}`, args });
+  const total = Number(countRes.rows[0]?.total ?? 0);
+  const totalPages = Math.max(1, Math.ceil(total / pageSize));
+  const safePage = Math.min(page, totalPages);
+  const offset = (safePage - 1) * pageSize;
+
+  const facetWhere = isStaff ? '' : "WHERE status = 'published'";
+  const [rowsRes, facetRes] = await Promise.all([
+    db.execute({
+      sql: `SELECT ${LIST_COLUMNS} FROM projects ${whereSql} ${orderSql} LIMIT ? OFFSET ?`,
+      args: [...args, pageSize, offset],
+    }),
+    db.execute(`SELECT category_id, academic_year, technologies FROM projects ${facetWhere}`),
+  ]);
+
+  const yearsSet = new Set<string>();
+  const techSet = new Set<string>();
+  const categoryCounts: Record<string, number> = {};
+  for (const r of facetRes.rows) {
+    const y = String(r.academic_year ?? '');
+    if (y) yearsSet.add(y);
+    const cid = String(r.category_id ?? '');
+    if (cid) categoryCounts[cid] = (categoryCounts[cid] ?? 0) + 1;
+    try {
+      const techs = JSON.parse(String(r.technologies ?? '[]'));
+      if (Array.isArray(techs)) {
+        for (const t of techs) if (typeof t === 'string' && t) techSet.add(t);
+      }
+    } catch {
+      // ignore invalid JSON
+    }
+  }
+
+  return c.json({
+    items: rowsRes.rows.map(toProject),
+    page: safePage,
+    pageSize,
+    total,
+    totalPages,
+    facets: {
+      totalPublished: facetRes.rows.length,
+      years: Array.from(yearsSet).sort((a, b) => b.localeCompare(a)),
+      technologies: Array.from(techSet).sort((a, b) => a.localeCompare(b)),
+      categoryCounts,
+    },
   });
 });
 
@@ -276,6 +394,57 @@ app.post('/api/auth/staff/login', async (c) => {
   return c.json({ ok: true, staff: toStaff(row) });
 });
 app.post('/api/auth/staff/logout', (c) => { deleteCookie(c, COOKIE.staff, { path: '/' }); return c.json({ ok: true }); });
+
+async function requireScannerStaff(c: Context): Promise<Row> {
+  const staff = await requireStaff(c);
+  await db.executeMultiple(SCANNED_DOCUMENTS_SCHEMA_SQL);
+  c.header('Cache-Control', 'private, no-store');
+  return staff;
+}
+
+app.get('/api/admin/scanned-documents', async (c) => {
+  await requireScannerStaff(c);
+  const result = await db.execute('SELECT id, name, page_count, size, created_by, created_at FROM scanned_documents ORDER BY created_at DESC, id DESC');
+  return c.json({ documents: result.rows.map(toScannedDocument) });
+});
+
+app.post('/api/admin/scanned-documents', async (c) => {
+  const staff = await requireScannerStaff(c);
+  const form = await c.req.formData().catch(() => null);
+  if (!form) throw new HttpError(400, 'รูปแบบข้อมูลเอกสารไม่ถูกต้อง');
+  const name = s(form.get('name'), 120).replace(/[\u0000-\u001f\u007f/\\]/g, '').replace(/\.pdf$/i, '').trim();
+  const pageCount = Number(form.get('pageCount'));
+  const pdf = form.get('pdf');
+  if (!name || !Number.isSafeInteger(pageCount) || pageCount < 1) throw new HttpError(400, 'ชื่อเอกสารหรือจำนวนหน้าไม่ถูกต้อง');
+  if (!(pdf instanceof File) || pdf.type !== 'application/pdf') throw new HttpError(400, 'กรุณาส่งไฟล์ PDF');
+  if (pdf.size > 1024 * 1024) throw new HttpError(413, 'บันทึกได้ไม่เกิน 1 MB ต่อไฟล์ กรุณาลดจำนวนหน้า หรือดาวน์โหลดลงเครื่องแทน');
+  const bytes = await pdf.arrayBuffer();
+  const content = Buffer.from(bytes);
+  if (content.subarray(0, 5).toString() !== '%PDF-' || !content.subarray(-1024).includes(Buffer.from('%%EOF'))) {
+    throw new HttpError(400, 'ไฟล์ PDF ไม่สมบูรณ์');
+  }
+  const document = {
+    id: randomUUID(), name, pageCount, size: pdf.size,
+    createdBy: String(staff.id), createdAt: new Date().toISOString(),
+  };
+  await db.execute({
+    sql: 'INSERT INTO scanned_documents (id, name, page_count, size, pdf, created_by, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
+    args: [document.id, document.name, document.pageCount, document.size, bytes, document.createdBy, document.createdAt],
+  });
+  return c.json({ document }, 201);
+});
+
+app.get('/api/admin/scanned-documents/:id/file', async (c) => {
+  await requireScannerStaff(c);
+  const row = (await db.execute({ sql: 'SELECT name, size, pdf FROM scanned_documents WHERE id = ?', args: [c.req.param('id')] })).rows[0];
+  if (!row) throw new HttpError(404, 'ไม่พบเอกสารที่บันทึกไว้');
+  const filename = encodeURIComponent(String(row.name) + '.pdf').replace(/['()*]/g, char => '%' + char.charCodeAt(0).toString(16).toUpperCase());
+  return c.body(row.pdf as ArrayBuffer, 200, {
+    'Content-Type': 'application/pdf',
+    'Content-Length': String(row.size),
+    'Content-Disposition': `attachment; filename="scan.pdf"; filename*=UTF-8''${filename}`,
+  });
+});
 
 // ---------- admin: โครงงาน ----------
 const STATUSES = ['published', 'pending', 'revision', 'draft'];

@@ -62,11 +62,14 @@ export const StaffLoginPage: React.FC = () => {
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1.5">ชื่อบัญชีเจ้าหน้าที่</label>
+              <label htmlFor="staff-login-username" className="block text-xs font-bold text-slate-700 mb-1.5">ชื่อบัญชีเจ้าหน้าที่</label>
               <div className="relative">
-                <User className="h-4 w-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <User className="h-4 w-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" aria-hidden="true" />
                 <input
+                  id="staff-login-username"
+                  name="username"
                   type="text"
+                  autoComplete="username"
                   required
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
@@ -77,11 +80,14 @@ export const StaffLoginPage: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1.5">รหัสผ่าน</label>
+              <label htmlFor="staff-login-password" className="block text-xs font-bold text-slate-700 mb-1.5">รหัสผ่าน</label>
               <div className="relative">
-                <KeyRound className="h-4 w-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <KeyRound className="h-4 w-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" aria-hidden="true" />
                 <input
+                  id="staff-login-password"
+                  name="password"
                   type="password"
+                  autoComplete="current-password"
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}

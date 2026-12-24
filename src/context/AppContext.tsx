@@ -36,9 +36,6 @@ interface AppContextValue {
   pendingAction: PendingAuthAction | null;
   openAuthModal: (action?: PendingAuthAction | null) => void;
   closeAuthModal: () => void;
-  quickViewProject: Project | null;
-  openQuickView: (project: Project) => void;
-  closeQuickView: () => void;
   toasts: ToastItem[];
   showToast: (message: string, type?: ToastItem['type']) => void;
   dismissToast: (id: string) => void;
@@ -88,7 +85,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [loadState, setLoadState] = useState<'loading' | 'ready' | 'error'>('loading');
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [pendingAction, setPendingAction] = useState<PendingAuthAction | null>(null);
-  const [quickViewProject, setQuickViewProject] = useState<Project | null>(null);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
 
   const dismissToast = useCallback((id: string) => {
@@ -149,8 +145,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setPendingAction(null);
   }, []);
 
-  const openQuickView = useCallback((project: Project) => setQuickViewProject(project), []);
-  const closeQuickView = useCallback(() => setQuickViewProject(null), []);
 
   // ---------- ดาว / ติดตาม / ดาวน์โหลด ----------
   const executeStar = useCallback(
@@ -168,7 +162,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           : s
       );
       setProjects((prev) => prev.map((p) => (p.id === projectId ? { ...p, starsCount: r.starsCount } : p)));
-      setQuickViewProject((prev) => (prev && prev.id === projectId ? { ...prev, starsCount: r.starsCount } : prev));
       showToast(r.starred ? 'บันทึกผลงานลงรายการดาวเรียบร้อยแล้ว' : 'นำออกจากรายการผลงานที่บันทึกไว้แล้ว', 'success');
     },
     [attempt, showToast]
@@ -488,7 +481,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const value = useMemo<AppContextValue>(
     () => ({
       projects, authors, categories, departments, projectTypes, currentStudent, currentStaff,
-      authModalOpen, pendingAction, openAuthModal, closeAuthModal, quickViewProject, openQuickView, closeQuickView,
+      authModalOpen, pendingAction, openAuthModal, closeAuthModal,
       toasts, showToast, dismissToast,
       loginStudent, registerStudent, logoutStudent, updateStudentProfile, changeStudentPassword,
       handleStarProject, handleFollowAuthor, handleDownloadAttachment, incrementProjectView,
@@ -499,7 +492,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [
       projects, authors, categories, departments, projectTypes, currentStudent, currentStaff,
-      authModalOpen, pendingAction, quickViewProject, toasts,
+      authModalOpen, pendingAction, toasts,
       loginStudent, registerStudent, logoutStudent, updateStudentProfile, changeStudentPassword,
       handleStarProject, handleFollowAuthor, handleDownloadAttachment,
       loginStaff, logoutStaff, upsertProject, deleteProject, updateProjectStatus,

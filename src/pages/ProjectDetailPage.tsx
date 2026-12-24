@@ -82,22 +82,22 @@ export const ProjectDetailPage: React.FC = () => {
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+    <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8 py-5 sm:py-8 space-y-5 sm:space-y-8">
       {/* Breadcrumb */}
-      <nav className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-slate-500">
-        <Link to="/" className="hover:text-blue-700">หน้าหลัก</Link>
-        <ChevronRight className="h-4 w-4" />
-        <Link to="/projects" className="hover:text-blue-700">ผลงานทั้งหมด</Link>
-        <ChevronRight className="h-4 w-4" />
-        <span className="text-slate-800 font-medium truncate max-w-xs sm:max-w-md">{project.projectCode}</span>
+      <nav className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+        <Link to="/" className="hover:text-blue-700 dark:hover:text-sky-400">หน้าหลัก</Link>
+        <ChevronRight className="h-4 w-4 shrink-0" />
+        <Link to="/projects" className="hover:text-blue-700 dark:hover:text-sky-400">ผลงานทั้งหมด</Link>
+        <ChevronRight className="h-4 w-4 shrink-0" />
+        <span className="text-slate-800 dark:text-slate-200 font-medium truncate max-w-[180px] sm:max-w-md">{project.projectCode}</span>
       </nav>
 
       {/* Main 2-column layout */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-8 items-start">
         {/* Left/Main Content (2 cols) */}
-        <div className="lg:col-span-2 space-y-6">
+        <div className="lg:col-span-2 space-y-4 sm:space-y-6">
           {/* Header Info */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs space-y-4">
+          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-6 shadow-2xs space-y-4">
             <div className="flex flex-wrap items-center gap-2">
               <span className="rounded-full bg-blue-50 border border-blue-200 px-3 py-0.5 text-xs font-mono font-bold text-blue-700">
                 {project.projectCode}
@@ -132,31 +132,31 @@ export const ProjectDetailPage: React.FC = () => {
                 </span>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
                 <button
                   type="button"
                   onClick={() => handleStarProject(project.id)}
-                  className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
+                  className={`flex-1 sm:flex-initial min-h-11 inline-flex items-center justify-center gap-1.5 rounded-xl border px-4 py-2.5 text-xs sm:text-sm font-semibold transition-colors cursor-pointer focus:outline-hidden focus:ring-2 focus:ring-blue-400 ${
                     isStarred
-                      ? 'bg-amber-50 border-amber-300 text-amber-800'
-                      : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-50'
+                      ? 'bg-amber-50 dark:bg-amber-950/50 border-amber-300 dark:border-amber-700 text-amber-800 dark:text-amber-300'
+                      : 'bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700'
                   }`}
                 >
-                  <Star className={`h-4 w-4 ${isStarred ? 'fill-amber-400 text-amber-500' : ''}`} />
-                  {isStarred ? 'บันทึกดาวแล้ว' : 'บันทึกผลงาน'} ({project.starsCount})
+                  <Star className={`h-4 w-4 shrink-0 ${isStarred ? 'fill-amber-400 text-amber-500' : ''}`} />
+                  <span>{isStarred ? 'บันทึกดาวแล้ว' : 'บันทึกผลงาน'} ({project.starsCount})</span>
                 </button>
                 <button
                   type="button"
                   onClick={handleCopyLink}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+                  className="flex-1 sm:flex-initial min-h-11 inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2.5 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer focus:outline-hidden focus:ring-2 focus:ring-blue-400"
                 >
-                  <Share2 className="h-4 w-4" />
+                  <Share2 className="h-4 w-4 shrink-0" />
                   แชร์ลิงก์
                 </button>
                 {currentStaff && (
                   <Link
                     to={`/admin/projects/${project.id}/edit`}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs sm:text-sm font-semibold text-white hover:bg-slate-800"
+                    className="w-full sm:w-auto min-h-11 inline-flex items-center justify-center gap-1.5 rounded-xl bg-slate-900 dark:bg-slate-100 dark:text-slate-900 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white hover:bg-slate-800 dark:hover:bg-slate-200"
                   >
                     แก้ไข (เจ้าหน้าที่)
                   </Link>
@@ -166,7 +166,7 @@ export const ProjectDetailPage: React.FC = () => {
           </div>
 
           {/* Cover & Gallery */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs space-y-3">
+          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 sm:p-4 shadow-2xs space-y-3">
             <div className="aspect-video w-full overflow-hidden rounded-xl bg-slate-900">
               <img
                 src={activeImage || project.coverImage}
@@ -181,7 +181,7 @@ export const ProjectDetailPage: React.FC = () => {
                     key={index}
                     type="button"
                     onClick={() => setActiveImage(imgUrl)}
-                    className={`relative h-16 w-28 shrink-0 overflow-hidden rounded-lg border-2 transition-all cursor-pointer ${
+                    className={`relative h-16 w-28 shrink-0 overflow-hidden rounded-lg border-2 transition-[border-color,opacity] cursor-pointer ${
                       (activeImage || project.coverImage) === imgUrl
                         ? 'border-blue-600 ring-2 ring-blue-200'
                         : 'border-slate-200 opacity-75 hover:opacity-100'
@@ -195,37 +195,37 @@ export const ProjectDetailPage: React.FC = () => {
           </div>
 
           {/* Structured Sections */}
-          <div className="space-y-5">
-            <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs">
-              <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2 mb-3">
-                <BookOpen className="h-5 w-5 text-blue-600" />
+          <div className="space-y-4 sm:space-y-5">
+            <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-6 shadow-2xs">
+              <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2 mb-3">
+                <BookOpen className="h-5 w-5 text-blue-600 dark:text-sky-400 shrink-0" />
                 บทคัดย่อ (Abstract)
               </h2>
-              <p className="text-sm sm:text-base text-slate-700 leading-relaxed whitespace-pre-line">
+              <p className="text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line">
                 {project.abstract}
               </p>
             </section>
 
-            <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs">
-              <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2 mb-3">
-                <Lightbulb className="h-5 w-5 text-amber-500" />
+            <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-6 shadow-2xs">
+              <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2 mb-3">
+                <Lightbulb className="h-5 w-5 text-amber-500 shrink-0" />
                 ที่มาและความสำคัญ
               </h2>
-              <p className="text-sm sm:text-base text-slate-700 leading-relaxed whitespace-pre-line">
+              <p className="text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line">
                 {project.background}
               </p>
             </section>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-              <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs">
-                <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2 mb-3">
-                  <Target className="h-5 w-5 text-teal-600" />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+              <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-6 shadow-2xs">
+                <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2 mb-3">
+                  <Target className="h-5 w-5 text-teal-600 dark:text-teal-400 shrink-0" />
                   วัตถุประสงค์
                 </h2>
-                <ul className="space-y-2.5 text-sm text-slate-700">
+                <ul className="space-y-2.5 text-sm text-slate-700 dark:text-slate-300">
                   {project.objectives.map((item, i) => (
                     <li key={i} className="flex items-start gap-2.5 leading-relaxed">
-                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-teal-50 text-xs font-bold text-teal-700 mt-0.5">
+                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-teal-50 dark:bg-teal-950/60 text-xs font-bold text-teal-700 dark:text-teal-300 mt-0.5">
                         {i + 1}
                       </span>
                       <span>{item}</span>
@@ -234,15 +234,15 @@ export const ProjectDetailPage: React.FC = () => {
                 </ul>
               </section>
 
-              <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs">
-                <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2 mb-3">
-                  <HeartHandshake className="h-5 w-5 text-rose-500" />
+              <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-6 shadow-2xs">
+                <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2 mb-3">
+                  <HeartHandshake className="h-5 w-5 text-rose-500 shrink-0" />
                   ประโยชน์ที่ได้รับ
                 </h2>
-                <ul className="space-y-2.5 text-sm text-slate-700">
+                <ul className="space-y-2.5 text-sm text-slate-700 dark:text-slate-300">
                   {project.benefits.map((item, i) => (
                     <li key={i} className="flex items-start gap-2 leading-relaxed">
-                      <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-1" />
+                      <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-1" />
                       <span>{item}</span>
                     </li>
                   ))}
@@ -250,15 +250,15 @@ export const ProjectDetailPage: React.FC = () => {
               </section>
             </div>
 
-            <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs">
-              <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2 mb-3">
-                <Wrench className="h-5 w-5 text-indigo-600" />
+            <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-6 shadow-2xs">
+              <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2 mb-3">
+                <Wrench className="h-5 w-5 text-indigo-600 dark:text-indigo-400 shrink-0" />
                 วิธีดำเนินงาน
               </h2>
-              <ol className="space-y-3 text-sm sm:text-base text-slate-700">
+              <ol className="space-y-3 text-sm sm:text-base text-slate-700 dark:text-slate-300">
                 {project.methodology.map((step, i) => (
                   <li key={i} className="flex items-start gap-3 leading-relaxed">
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-xs font-bold text-indigo-700 mt-0.5">
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-xs font-bold text-indigo-700 dark:text-indigo-300 mt-0.5">
                       {i + 1}
                     </span>
                     <span>{step}</span>
@@ -304,9 +304,9 @@ export const ProjectDetailPage: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => handleFollowAuthor(author.id, author.name)}
-                        className={`shrink-0 inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                        className={`shrink-0 min-h-9 inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer focus:outline-hidden focus:ring-2 focus:ring-blue-400 ${
                           isFollowing
-                            ? 'bg-emerald-100 text-emerald-800 border border-emerald-200'
+                            ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800'
                             : 'bg-blue-700 text-white hover:bg-blue-800'
                         }`}
                       >
@@ -407,17 +407,17 @@ export const ProjectDetailPage: React.FC = () => {
                     key={file.id}
                     type="button"
                     onClick={() => handleDownloadAttachment(project.id, file.id, file.name)}
-                    className="w-full flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-blue-50 hover:border-blue-300 p-3 text-left transition-colors cursor-pointer group"
+                    className="w-full min-h-14 flex items-center justify-between gap-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 hover:bg-blue-50 dark:hover:bg-blue-950/40 hover:border-blue-300 dark:hover:border-sky-600 p-3.5 text-left transition-colors cursor-pointer group focus:outline-hidden focus:ring-2 focus:ring-blue-400"
                   >
                     <div className="min-w-0">
-                      <p className="text-xs sm:text-sm font-semibold text-slate-800 group-hover:text-blue-800 truncate">
+                      <p className="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 group-hover:text-blue-800 dark:group-hover:text-sky-300 truncate">
                         {file.name}
                       </p>
-                      <p className="text-[11px] text-slate-500">
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400">
                         {file.type} · {file.size}
                       </p>
                     </div>
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white border border-slate-200 text-blue-700 group-hover:bg-blue-700 group-hover:text-white transition-colors">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-blue-700 dark:text-sky-400 group-hover:bg-blue-700 group-hover:text-white transition-colors">
                       <Download className="h-4 w-4" />
                     </span>
                   </button>

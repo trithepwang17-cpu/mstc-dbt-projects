@@ -39,7 +39,7 @@ export const ManageProjectsPage: React.FC = () => {
         </div>
         <Link
           to="/admin/projects/new"
-          className="inline-flex items-center gap-2 rounded-xl bg-blue-700 hover:bg-blue-800 px-4 py-2.5 text-sm font-bold text-white shadow-xs self-start"
+          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-blue-700 hover:bg-blue-800 px-4 py-2.5 text-sm font-bold text-white shadow-xs w-full sm:w-auto sm:self-start"
         >
           <PlusCircle className="h-4 w-4" />
           เพิ่มโครงงานใหม่
@@ -47,15 +47,15 @@ export const ManageProjectsPage: React.FC = () => {
       </div>
 
       {/* Filter Bar */}
-      <div className="flex flex-col md:flex-row gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
+      <div className="flex flex-col md:flex-row gap-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 sm:p-4 shadow-2xs">
         <div className="relative flex-1">
-          <Search className="h-4 w-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <Search className="h-4 w-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="ค้นหาด้วยรหัสโครงงาน ชื่อเรื่อง ผู้จัดทำ หรืออาจารย์ที่ปรึกษา..."
-            className="w-full rounded-xl border border-slate-300 pl-10 pr-4 py-2 text-sm focus:border-blue-600 outline-hidden"
+            className="w-full min-h-11 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 pl-10 pr-4 py-2 text-sm focus:border-blue-600 focus:ring-2 focus:ring-blue-100 dark:focus:ring-blue-900/40 outline-hidden"
           />
         </div>
         <div className="flex flex-wrap gap-1.5">
@@ -72,10 +72,10 @@ export const ManageProjectsPage: React.FC = () => {
               key={item.key}
               type="button"
               onClick={() => setStatusFilter(item.key)}
-              className={`rounded-xl px-3 py-2 text-xs font-semibold transition-colors cursor-pointer ${
+              className={`min-h-10 rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors cursor-pointer ${
                 statusFilter === item.key
-                  ? 'bg-slate-900 text-white'
-                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                  ? 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900'
+                  : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
               }`}
             >
               {item.label}
@@ -84,8 +84,103 @@ export const ManageProjectsPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Table */}
-      <div className="rounded-2xl border border-slate-200 bg-white shadow-2xs overflow-hidden">
+      {/* Mobile Card List */}
+      <div className="space-y-3 md:hidden">
+        {filtered.length === 0 ? (
+          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-8 text-center text-sm text-slate-500 dark:text-slate-400">
+            ไม่พบรายการโครงงานตามเงื่อนไขที่เลือก
+          </div>
+        ) : (
+          filtered.map((proj) => {
+            const cat = categories.find((c) => c.id === proj.categoryId);
+            const badge = getStatusBadge(proj.status);
+            return (
+              <div
+                key={proj.id}
+                className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-2xs space-y-3"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="text-xs font-mono font-bold text-blue-700 dark:text-sky-400">{proj.projectCode}</p>
+                    <h2 className="mt-0.5 text-sm font-bold text-slate-900 dark:text-white leading-snug">{proj.title}</h2>
+                    <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                      {cat?.name ?? '-'} · {proj.level} · ปี {proj.academicYear}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+                  <select
+                    aria-label={`สถานะของ ${proj.projectCode}`}
+                    value={proj.status}
+                    onChange={(e) => updateProjectStatus(proj.id, e.target.value as ProjectStatus)}
+                    className={`min-h-10 rounded-full border px-3 py-1.5 text-xs font-semibold outline-hidden cursor-pointer ${badge.className}`}
+                  >
+                    <option value="published">เผยแพร่แล้ว</option>
+                    <option value="pending">รออนุมัติ</option>
+                    <option value="revision">ส่งกลับแก้ไข</option>
+                    <option value="draft">ฉบับร่าง</option>
+                  </select>
+                  <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                    อัปเดต {formatThaiDate(proj.updatedAt)}
+                  </span>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2 pt-1">
+                  <Link
+                    to={`/projects/${proj.id}`}
+                    className="flex-1 min-h-10 inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
+                  >
+                    <Eye className="h-4 w-4" />
+                    ดูหน้าเว็บ
+                  </Link>
+                  <Link
+                    to={`/admin/projects/${proj.id}/edit`}
+                    className="flex-1 min-h-10 inline-flex items-center justify-center gap-1.5 rounded-xl border border-blue-200 dark:border-blue-800 bg-blue-50/70 dark:bg-blue-950/40 px-3 py-2 text-xs font-semibold text-blue-700 dark:text-sky-300"
+                  >
+                    <Edit className="h-4 w-4" />
+                    แก้ไข
+                  </Link>
+                  {confirmDeleteId === proj.id ? (
+                    <div className="flex w-full items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          deleteProject(proj.id);
+                          setConfirmDeleteId(null);
+                        }}
+                        className="flex-1 min-h-10 rounded-xl bg-rose-600 px-3 py-2 text-xs font-bold text-white cursor-pointer"
+                      >
+                        ยืนยันลบ
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setConfirmDeleteId(null)}
+                        className="flex-1 min-h-10 rounded-xl bg-slate-200 dark:bg-slate-700 px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer"
+                      >
+                        ยกเลิก
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setConfirmDeleteId(proj.id)}
+                      className="min-h-10 inline-flex items-center justify-center gap-1.5 rounded-xl border border-rose-200 dark:border-rose-800 px-3 py-2 text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer"
+                      aria-label={`ลบโครงงาน ${proj.projectCode}`}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                      ลบ
+                    </button>
+                  )}
+                </div>
+              </div>
+            );
+          })
+        )}
+      </div>
+
+      {/* Table (Desktop) */}
+      <div className="hidden md:block rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xs overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead className="bg-slate-50 border-b border-slate-200 text-xs font-bold uppercase text-slate-600">

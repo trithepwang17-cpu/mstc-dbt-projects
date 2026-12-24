@@ -1,4 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { formStyles } from '../../utils/formStyles';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, ImagePlus, Plus, Save, Send, Trash2, Upload } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
@@ -60,19 +61,19 @@ export const ProjectFormPage: React.FC = () => {
   const [attType, setAttType] = useState<ProjectAttachment['type']>('PDF');
   const [attSize, setAttSize] = useState('2.5 MB');
 
+  const generateCover = useCallback((palette: 'navy' | 'teal', code: string, coverTitle: string) =>
+    createProjectCoverSvg({
+      code,
+      title: coverTitle,
+      category: categories.find((c) => c.id === categoryId)?.name ?? type,
+      palette,
+    }), [categories, categoryId, type]);
+
   useEffect(() => {
     if (!coverImage && title.trim()) {
-      const catName = categories.find((c) => c.id === categoryId)?.name ?? type;
-      setCoverImage(
-        createProjectCoverSvg({
-          code: projectCode || 'DBT-NEW',
-          title: title.trim(),
-          category: catName,
-          palette: 'navy',
-        })
-      );
+      setCoverImage(generateCover('navy', projectCode || 'DBT-NEW', title.trim()));
     }
-  }, [coverImage, title, projectCode, categoryId, categories, type]);
+  }, [coverImage, title, projectCode, generateCover]);
 
   const toggleAuthor = (authorId: string) => {
     setSelectedAuthorIds((prev) =>
@@ -127,15 +128,7 @@ export const ProjectFormPage: React.FC = () => {
       showToast('กรุณากรอกรหัสโครงงานและชื่อเรื่อง', 'error');
       return;
     }
-    const catName = categories.find((c) => c.id === categoryId)?.name ?? type;
-    const finalCover =
-      coverImage ||
-      createProjectCoverSvg({
-        code: projectCode.trim(),
-        title: title.trim(),
-        category: catName,
-        palette: 'teal',
-      });
+    const finalCover = coverImage || generateCover('teal', projectCode.trim(), title.trim());
 
     const saved = await upsertProject({
       id: existing?.id,
@@ -197,12 +190,14 @@ export const ProjectFormPage: React.FC = () => {
 
       <div className="space-y-6">
         {/* Basic Info */}
-        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs space-y-4">
+        <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-6 shadow-2xs space-y-4">
           <h2 className="text-base font-bold text-slate-900 border-b border-slate-100 pb-2">1. ข้อมูลพื้นฐานโครงงาน</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">รหัสโครงงาน *</label>
+              <label htmlFor="project-code" className="block text-xs font-bold text-slate-700 mb-1">รหัสโครงงาน *</label>
               <input
+                id="project-code"
+                name="projectCode"
                 type="text"
                 value={projectCode}
                 onChange={(e) => setProjectCode(e.target.value)}
@@ -210,40 +205,48 @@ export const ProjectFormPage: React.FC = () => {
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">ปีการศึกษา</label>
+              <label htmlFor="project-academic-year" className="block text-xs font-bold text-slate-700 mb-1">ปีการศึกษา</label>
               <input
+                id="project-academic-year"
+                name="academicYear"
                 type="text"
                 value={academicYear}
                 onChange={(e) => setAcademicYear(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-blue-600 outline-hidden"
+                className={formStyles.inputCompact}
               />
             </div>
             <div className="sm:col-span-2">
-              <label className="block text-xs font-bold text-slate-700 mb-1">ชื่อโครงงาน *</label>
+              <label htmlFor="project-title" className="block text-xs font-bold text-slate-700 mb-1">ชื่อโครงงาน *</label>
               <input
+                id="project-title"
+                name="title"
                 type="text"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="ระบุชื่อโครงงานฉบับเต็ม"
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-blue-600 outline-hidden"
+                className={formStyles.inputCompact}
               />
             </div>
             <div className="sm:col-span-2">
-              <label className="block text-xs font-bold text-slate-700 mb-1">คำอธิบายย่อ (Subtitle)</label>
+              <label htmlFor="project-subtitle" className="block text-xs font-bold text-slate-700 mb-1">คำอธิบายย่อ (Subtitle)</label>
               <input
+                id="project-subtitle"
+                name="subtitle"
                 type="text"
                 value={subtitle}
                 onChange={(e) => setSubtitle(e.target.value)}
                 placeholder="สรุปจุดเด่นของโครงงาน 1 บรรทัด"
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-blue-600 outline-hidden"
+                className={formStyles.inputCompact}
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">ประเภทผลงาน</label>
+              <label htmlFor="project-type" className="block text-xs font-bold text-slate-700 mb-1">ประเภทผลงาน</label>
               <select
+                id="project-type"
+                name="type"
                 value={type}
                 onChange={(e) => setType(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm bg-white outline-hidden"
+                className={formStyles.inputWhite}
               >
                 {projectTypes.map((t) => (
                   <option key={t} value={t}>
@@ -253,11 +256,13 @@ export const ProjectFormPage: React.FC = () => {
               </select>
             </div>
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">หมวดหมู่</label>
+              <label htmlFor="project-category" className="block text-xs font-bold text-slate-700 mb-1">หมวดหมู่</label>
               <select
+                id="project-category"
+                name="categoryId"
                 value={categoryId}
                 onChange={(e) => setCategoryId(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm bg-white outline-hidden"
+                className={formStyles.inputWhite}
               >
                 {categories.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -267,11 +272,13 @@ export const ProjectFormPage: React.FC = () => {
               </select>
             </div>
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">แผนกวิชา / สาขา</label>
+              <label htmlFor="project-department" className="block text-xs font-bold text-slate-700 mb-1">แผนกวิชา / สาขา</label>
               <select
+                id="project-department"
+                name="departmentName"
                 value={departmentName}
                 onChange={(e) => setDepartmentName(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm bg-white outline-hidden"
+                className={formStyles.inputWhite}
               >
                 {departments.map((d) => (
                   <option key={d.id} value={d.name}>
@@ -281,32 +288,38 @@ export const ProjectFormPage: React.FC = () => {
               </select>
             </div>
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">ระดับชั้น</label>
+              <label htmlFor="project-level" className="block text-xs font-bold text-slate-700 mb-1">ระดับชั้น</label>
               <select
+                id="project-level"
+                name="level"
                 value={level}
                 onChange={(e) => setLevel(e.target.value as EducationLevel)}
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm bg-white outline-hidden"
+                className={formStyles.inputWhite}
               >
                 <option value="ปวช.">ปวช.</option>
                 <option value="ปวส.">ปวส.</option>
               </select>
             </div>
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">อาจารย์ที่ปรึกษา</label>
+              <label htmlFor="project-advisor" className="block text-xs font-bold text-slate-700 mb-1">อาจารย์ที่ปรึกษา</label>
               <input
+                id="project-advisor"
+                name="advisor"
                 type="text"
                 value={advisor}
                 onChange={(e) => setAdvisor(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm outline-hidden"
+                className={formStyles.inputPlain}
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">เทคโนโลยีที่ใช้ (คั่นด้วยลูกน้ำ ,)</label>
+              <label htmlFor="project-tech" className="block text-xs font-bold text-slate-700 mb-1">เทคโนโลยีที่ใช้ (คั่นด้วยลูกน้ำ ,)</label>
               <input
+                id="project-tech"
+                name="techInput"
                 type="text"
                 value={techInput}
                 onChange={(e) => setTechInput(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm outline-hidden"
+                className={formStyles.inputPlain}
               />
             </div>
             <div className="sm:col-span-2">
@@ -324,30 +337,36 @@ export const ProjectFormPage: React.FC = () => {
         </section>
 
         {/* Detailed Content */}
-        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs space-y-4">
+        <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-6 shadow-2xs space-y-4">
           <h2 className="text-base font-bold text-slate-900 border-b border-slate-100 pb-2">2. เนื้อหาเชิงวิชาการ</h2>
           <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1">บทคัดย่อ (Abstract)</label>
+            <label htmlFor="project-abstract" className="block text-xs font-bold text-slate-700 mb-1">บทคัดย่อ (Abstract)</label>
             <textarea
+              id="project-abstract"
+              name="abstract"
               rows={4}
               value={abstract}
               onChange={(e) => setAbstract(e.target.value)}
-              className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm outline-hidden"
+              className={formStyles.inputPlain}
             />
           </div>
           <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1">ที่มาและความสำคัญ</label>
+            <label htmlFor="project-background" className="block text-xs font-bold text-slate-700 mb-1">ที่มาและความสำคัญ</label>
             <textarea
+              id="project-background"
+              name="background"
               rows={3}
               value={background}
               onChange={(e) => setBackground(e.target.value)}
-              className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm outline-hidden"
+              className={formStyles.inputPlain}
             />
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">วัตถุประสงค์ (บรรทัดละ 1 ข้อ)</label>
+              <label htmlFor="project-objectives" className="block text-xs font-bold text-slate-700 mb-1">วัตถุประสงค์ (บรรทัดละ 1 ข้อ)</label>
               <textarea
+                id="project-objectives"
+                name="objectives"
                 rows={4}
                 value={objectivesText}
                 onChange={(e) => setObjectivesText(e.target.value)}
@@ -356,8 +375,10 @@ export const ProjectFormPage: React.FC = () => {
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">วิธีดำเนินงาน (บรรทัดละ 1 ขั้น)</label>
+              <label htmlFor="project-methodology" className="block text-xs font-bold text-slate-700 mb-1">วิธีดำเนินงาน (บรรทัดละ 1 ขั้น)</label>
               <textarea
+                id="project-methodology"
+                name="methodology"
                 rows={4}
                 value={methodologyText}
                 onChange={(e) => setMethodologyText(e.target.value)}
@@ -366,8 +387,10 @@ export const ProjectFormPage: React.FC = () => {
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">ประโยชน์ที่ได้รับ (บรรทัดละ 1 ข้อ)</label>
+              <label htmlFor="project-benefits" className="block text-xs font-bold text-slate-700 mb-1">ประโยชน์ที่ได้รับ (บรรทัดละ 1 ข้อ)</label>
               <textarea
+                id="project-benefits"
+                name="benefits"
                 rows={4}
                 value={benefitsText}
                 onChange={(e) => setBenefitsText(e.target.value)}
@@ -379,7 +402,7 @@ export const ProjectFormPage: React.FC = () => {
         </section>
 
         {/* Authors */}
-        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs space-y-4">
+        <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-6 shadow-2xs space-y-4">
           <h2 className="text-base font-bold text-slate-900 border-b border-slate-100 pb-2">3. คณะผู้จัดทำโครงงาน</h2>
           <div className="flex flex-wrap gap-2">
             {authors.map((a) => {
@@ -439,7 +462,7 @@ export const ProjectFormPage: React.FC = () => {
         </section>
 
         {/* Cover, Gallery & Attachments */}
-        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs space-y-5">
+        <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-6 shadow-2xs space-y-5">
           <h2 className="text-base font-bold text-slate-900 border-b border-slate-100 pb-2">
             4. ภาพปก แกลเลอรี และไฟล์เอกสารแนบ
           </h2>
@@ -464,15 +487,7 @@ export const ProjectFormPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => {
-                    const catName = categories.find((c) => c.id === categoryId)?.name ?? type;
-                    setCoverImage(
-                      createProjectCoverSvg({
-                        code: projectCode || 'DBT-NEW',
-                        title: title || 'โครงงานสาขาเทคโนโลยีธุรกิจดิจิทัล',
-                        category: catName,
-                        palette: 'teal',
-                      })
-                    );
+                    setCoverImage(generateCover('teal', projectCode || 'DBT-NEW', title || 'โครงงานสาขาเทคโนโลยีธุรกิจดิจิทัล'));
                   }}
                   className="inline-flex items-center gap-1.5 rounded-xl bg-sky-50 border border-sky-200 px-3.5 py-2 text-xs font-semibold text-sky-800 hover:bg-sky-100 cursor-pointer"
                 >
@@ -493,23 +508,24 @@ export const ProjectFormPage: React.FC = () => {
 
             <div className="space-y-2.5">
               <label className="block text-xs font-bold text-slate-700">แกลเลอรีภาพประกอบ ({gallery.length})</label>
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                 {gallery.map((img, i) => (
-                  <div key={i} className="relative aspect-video rounded-lg overflow-hidden border border-slate-200">
-                    <img src={img} alt="" className="h-full w-full object-cover" />
+                  <div key={i} className="relative aspect-video rounded-lg overflow-hidden border border-slate-200 dark:border-slate-700">
+                    <img src={img} alt={`ภาพประกอบ ${i + 1}`} className="h-full w-full object-cover" />
                     <button
                       type="button"
                       onClick={() => setGallery((prev) => prev.filter((_, idx) => idx !== i))}
-                      className="absolute top-1 right-1 rounded-full bg-rose-600 p-1 text-white"
+                      aria-label={`ลบภาพประกอบ ${i + 1}`}
+                      className="absolute top-1.5 right-1.5 flex h-9 w-9 items-center justify-center rounded-full bg-rose-600/95 hover:bg-rose-700 text-white shadow-sm cursor-pointer focus:outline-hidden focus:ring-2 focus:ring-white"
                     >
-                      <Trash2 className="h-3 w-3" />
+                      <Trash2 className="h-4 w-4" />
                     </button>
                   </div>
                 ))}
                 <button
                   type="button"
                   onClick={() => galleryInputRef.current?.click()}
-                  className="aspect-video rounded-lg border-2 border-dashed border-slate-300 flex flex-col items-center justify-center text-xs text-slate-500 hover:border-blue-400 hover:text-blue-700 cursor-pointer"
+                  className="aspect-video rounded-lg border-2 border-dashed border-slate-300 dark:border-slate-700 flex flex-col items-center justify-center text-xs text-slate-500 dark:text-slate-400 hover:border-blue-400 hover:text-blue-700 dark:hover:text-sky-400 cursor-pointer"
                 >
                   <ImagePlus className="h-5 w-5 mb-1" />
                   เพิ่มภาพ
@@ -580,7 +596,7 @@ export const ProjectFormPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setAttachments((prev) => prev.filter((a) => a.id !== att.id))}
-                      className="text-rose-600 hover:underline cursor-pointer"
+                      className="min-h-9 shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer"
                     >
                       ลบ
                     </button>
@@ -592,11 +608,11 @@ export const ProjectFormPage: React.FC = () => {
         </section>
 
         {/* Action Buttons */}
-        <div className="flex flex-wrap items-center justify-end gap-3">
+        <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-end gap-2.5 sm:gap-3">
           <button
             type="button"
             onClick={() => handleSave('draft')}
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-50 cursor-pointer"
+            className="min-h-11 inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-5 py-2.5 text-sm font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
           >
             <Save className="h-4 w-4" />
             บันทึกเป็นฉบับร่าง
@@ -604,7 +620,7 @@ export const ProjectFormPage: React.FC = () => {
           <button
             type="button"
             onClick={() => handleSave('pending')}
-            className="inline-flex items-center gap-2 rounded-xl bg-amber-500 hover:bg-amber-600 px-5 py-2.5 text-sm font-bold text-slate-950 shadow-xs cursor-pointer"
+            className="min-h-11 inline-flex items-center justify-center gap-2 rounded-xl bg-amber-500 hover:bg-amber-600 px-5 py-2.5 text-sm font-bold text-slate-950 shadow-xs cursor-pointer"
           >
             <Send className="h-4 w-4" />
             ส่งสถานะรออนุมัติ
@@ -612,7 +628,7 @@ export const ProjectFormPage: React.FC = () => {
           <button
             type="button"
             onClick={() => handleSave('published')}
-            className="inline-flex items-center gap-2 rounded-xl bg-blue-700 hover:bg-blue-800 px-5 py-2.5 text-sm font-bold text-white shadow-xs cursor-pointer"
+            className="min-h-11 inline-flex items-center justify-center gap-2 rounded-xl bg-blue-700 hover:bg-blue-800 px-5 py-2.5 text-sm font-bold text-white shadow-xs cursor-pointer"
           >
             <Save className="h-4 w-4" />
             บันทึกและเผยแพร่ทันที

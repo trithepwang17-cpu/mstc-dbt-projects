@@ -1,5 +1,17 @@
 // สคีมาฐานข้อมูล (SQLite / libSQL / Turso) — ใช้ IF NOT EXISTS จึงรันซ้ำได้อย่างปลอดภัย
 // ฟิลด์ที่เป็นอาร์เรย์/ออบเจ็กต์ (skills, gallery, attachments ฯลฯ) เก็บเป็น JSON text
+export const SCANNED_DOCUMENTS_SCHEMA_SQL = `
+CREATE TABLE IF NOT EXISTS scanned_documents (
+  id          TEXT PRIMARY KEY,
+  name        TEXT NOT NULL,
+  page_count  INTEGER NOT NULL CHECK (page_count > 0),
+  size        INTEGER NOT NULL CHECK (size > 0 AND size <= 1048576),
+  pdf         BLOB NOT NULL,
+  created_by  TEXT NOT NULL REFERENCES staff(id),
+  created_at  TEXT NOT NULL
+);
+`;
+
 export const SCHEMA_SQL = `
 CREATE TABLE IF NOT EXISTS categories (
   id          TEXT PRIMARY KEY,
@@ -106,4 +118,6 @@ CREATE TABLE IF NOT EXISTS staff (
   role_label    TEXT NOT NULL,
   position      TEXT NOT NULL DEFAULT ''
 );
+
+${SCANNED_DOCUMENTS_SCHEMA_SQL}
 `;

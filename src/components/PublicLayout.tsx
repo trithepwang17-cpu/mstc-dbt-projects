@@ -1,56 +1,64 @@
+import { AnimatedOutlet } from './AnimatedOutlet';
 import React, { useEffect, useRef, useState } from 'react';
-import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
+  BarChart3,
+  Camera,
   ChevronDown,
   FolderKanban,
   GraduationCap,
   Home,
   Info,
-  Layers,
   LogIn,
   LogOut,
   MapPin,
   Menu,
+  Moon,
   Phone,
   Search,
   ShieldCheck,
+  Sparkles,
   Star,
+  Sun,
+  TrendingUp,
   User,
   X,
 } from 'lucide-react';
 import { DbtLogo, MstcLogo } from './BrandLogos';
 import { useApp } from '../context/AppContext';
+import { useTheme } from '../context/ThemeContext';
 import { getInitials } from '../utils/helpers';
 
 export const PublicLayout: React.FC = () => {
   const { currentStudent, currentStaff, openAuthModal, logoutStudent, categories } = useApp();
+  const { isDark, toggleTheme } = useTheme();
   const location = useLocation();
   const navigate = useNavigate();
 
-  const [scrolledHome, setScrolledHome] = useState(false);
   const [dockedQuery, setDockedQuery] = useState('');
+  const [dockedLevel, setDockedLevel] = useState<'all' | 'ปวช.' | 'ปวส.'>('all');
+  const [projectsMenuOpen, setProjectsMenuOpen] = useState(false);
   const [popoverOpen, setPopoverOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [fabOpen, setFabOpen] = useState(false);
   const popoverRef = useRef<HTMLDivElement>(null);
-
-  const isHome = location.pathname === '/';
-
-  useEffect(() => {
-    const onScroll = () => {
-      if (isHome) {
-        setScrolledHome(window.scrollY > 240);
-      } else {
-        setScrolledHome(true);
-      }
-    };
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, [isHome]);
+  const projectsMenuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    if (location.hash === '#stats') requestAnimationFrame(() => document.getElementById('stats')?.scrollIntoView());
+  }, [location.pathname, location.hash]);
+
+  useEffect(() => {
+    setProjectsMenuOpen(false);
     setPopoverOpen(false);
     setMobileMenuOpen(false);
+
+    if (location.pathname === '/projects') {
+      const params = new URLSearchParams(location.search);
+      const lvl = params.get('level');
+      setDockedLevel(lvl === 'ปวช.' || lvl === 'ปวส.' ? lvl : 'all');
+      setDockedQuery(params.get('q') ?? '');
+    }
   }, [location.pathname, location.search]);
 
   useEffect(() => {
@@ -58,32 +66,53 @@ export const PublicLayout: React.FC = () => {
       if (popoverRef.current && !popoverRef.current.contains(e.target as Node)) {
         setPopoverOpen(false);
       }
+      if (projectsMenuRef.current && !projectsMenuRef.current.contains(e.target as Node)) {
+        setProjectsMenuOpen(false);
+      }
     };
     document.addEventListener('mousedown', onClickOutside);
     return () => document.removeEventListener('mousedown', onClickOutside);
   }, []);
 
+  const navigateWithSearch = (qValue: string, levelValue: 'all' | 'ปวช.' | 'ปวส.') => {
+    const params = location.pathname === '/projects'
+      ? new URLSearchParams(location.search)
+      : new URLSearchParams();
+    const q = qValue.trim();
+    if (q) {
+      params.set('q', q);
+    } else {
+      params.delete('q');
+    }
+    if (levelValue !== 'all') {
+      params.set('level', levelValue);
+    } else {
+      params.delete('level');
+    }
+    const qs = params.toString();
+    navigate(qs ? `/projects?${qs}` : '/projects');
+  };
+
   const handleDockedSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const q = dockedQuery.trim();
-    navigate(q ? `/projects?q=${encodeURIComponent(q)}` : '/projects');
+    navigateWithSearch(dockedQuery, dockedLevel);
   };
 
   const navItems = [
     { to: '/', label: 'หน้าหลัก', icon: Home, end: true },
-    { to: '/projects', label: 'ผลงานทั้งหมด', icon: FolderKanban, end: false },
-    { to: '/projects?view=categories', label: 'หมวดหมู่', icon: Layers, end: false, isCategory: true },
+    { to: '/projects', label: 'ผลงานทั้งหมด', icon: FolderKanban, end: false, hasDropdown: true },
     { to: '/profile', label: 'โปรไฟล์', icon: User, end: false },
     { to: '/about', label: 'เกี่ยวกับเรา', icon: Info, end: false },
   ];
 
-  const isCategoryRouteActive = location.pathname === '/projects' && location.search.includes('view=categories');
+  const sortedCategories = [...categories].sort((a, b) => a.order - b.order);
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors">
+      <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:bg-blue-700 focus:text-white focus:p-3">ข้ามไปยังเนื้อหาหลัก</a>
       {/* Header */}
-      <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/95 backdrop-blur-md shadow-2xs">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <header className="relative lg:sticky top-0 z-50 border-b border-slate-200/80 bg-white/95 dark:border-slate-800/80 dark:bg-slate-900/95 backdrop-blur-md shadow-2xs">
+        <div className="w-full px-4 sm:px-6 lg:px-10 xl:px-12">
           <div className="flex h-16 sm:h-[72px] items-center justify-between gap-3">
             {/* Dual Brand Logos + Title */}
             <Link to="/" className="flex items-center gap-2.5 min-w-0 shrink-0 group">
@@ -92,64 +121,143 @@ export const PublicLayout: React.FC = () => {
                 <DbtLogo className="h-9 w-9 sm:h-10 sm:w-10 drop-shadow-xs" />
               </div>
               <div className="min-w-0 leading-tight">
-                <p className="text-sm sm:text-base font-extrabold text-[#0f294a] group-hover:text-blue-700 transition-colors truncate">
+                <p className="text-sm sm:text-base font-extrabold text-[#0f294a] dark:text-white group-hover:text-blue-700 dark:group-hover:text-sky-400 transition-colors truncate">
                   ฐานข้อมูลโครงงาน
                 </p>
-                <p className="text-[11px] sm:text-xs font-medium text-slate-600 truncate">
+                <p className="hidden sm:block text-xs font-medium text-slate-600 dark:text-slate-400 truncate">
                   สาขาเทคโนโลยีธุรกิจดิจิทัล · วิทยาลัยเทคนิคแม่สอด
                 </p>
               </div>
             </Link>
 
-            {/* Docked Search (appears automatically on scroll on Home or on inner pages) */}
-            <div
-              className={`hidden md:block flex-1 max-w-xs lg:max-w-sm transition-all duration-300 ${
-                scrolledHome ? 'opacity-100 translate-y-0' : 'opacity-0 pointer-events-none -translate-y-2 w-0 max-w-0 overflow-hidden'
-              }`}
-            >
-              <form onSubmit={handleDockedSearchSubmit} className="relative">
-                <Search className="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            {/* Search Bar + Scope Dropdown (Dribbble style) */}
+            <div className="hidden md:block flex-1 max-w-md xl:max-w-lg">
+              <form
+                onSubmit={handleDockedSearchSubmit}
+                className="flex items-center rounded-full border border-slate-200 dark:border-slate-700 bg-slate-100/80 dark:bg-slate-800/90 pl-3.5 pr-1.5 py-1 focus-within:bg-white dark:focus-within:bg-slate-900 focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-100 dark:focus-within:ring-blue-900/40 transition-all"
+              >
                 <input
                   type="search"
                   value={dockedQuery}
                   onChange={(e) => setDockedQuery(e.target.value)}
-                  placeholder="ค้นหาโครงงาน รหัส ผู้จัดทำ..."
-                  className="w-full rounded-full border border-slate-300 bg-slate-50 pl-9 pr-4 py-1.5 text-sm focus:bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-100 outline-hidden"
+                  placeholder="What project are you looking for?"
+                  className="flex-1 min-w-0 bg-transparent text-xs text-slate-900 dark:text-slate-100 placeholder:text-xs placeholder:text-slate-400 dark:placeholder:text-slate-500 outline-hidden"
                 />
+                <span aria-hidden="true" className="mx-1.5 h-5 w-px bg-slate-300 dark:bg-slate-600 shrink-0" />
+                <div className="relative flex items-center shrink-0">
+                  <select
+                    aria-label="เลือกระดับชั้นปีการศึกษา"
+                    value={dockedLevel}
+                    onChange={(e) => {
+                      const nextLevel = e.target.value as 'all' | 'ปวช.' | 'ปวส.';
+                      setDockedLevel(nextLevel);
+                      navigateWithSearch(dockedQuery, nextLevel);
+                    }}
+                    className="appearance-none bg-transparent pl-1.5 pr-5 py-1 text-xs font-semibold text-slate-700 dark:text-slate-200 outline-hidden cursor-pointer"
+                  >
+                    <option value="all" className="bg-white dark:bg-slate-900">ทุกระดับชั้น</option>
+                    <option value="ปวช." className="bg-white dark:bg-slate-900">ปวช.</option>
+                    <option value="ปวส." className="bg-white dark:bg-slate-900">ปวส.</option>
+                  </select>
+                  <ChevronDown className="h-3.5 w-3.5 text-slate-500 pointer-events-none absolute right-1" />
+                </div>
+                <button
+                  type="submit"
+                  aria-label="ค้นหาผลงาน"
+                  className="ml-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-600 hover:bg-blue-700 text-white shadow-xs transition-colors cursor-pointer"
+                >
+                  <Search className="h-4 w-4" />
+                </button>
               </form>
             </div>
 
             {/* Desktop Main Nav */}
-            <nav className="hidden lg:flex items-center gap-1" aria-label="เมนูหลัก">
+            <nav className="hidden lg:flex items-center gap-0.5 shrink-0" aria-label="เมนูหลัก">
               {navItems.map((item) => {
-                if (item.isCategory) {
+                if (item.hasDropdown) {
+                  const isProjectsActive = location.pathname.startsWith('/projects');
                   return (
-                    <Link
-                      key={item.label}
-                      to={item.to}
-                      className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold transition-colors ${
-                        isCategoryRouteActive
-                          ? 'bg-blue-50 text-blue-700'
-                          : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900'
-                      }`}
+                    <div
+                      key={item.to}
+                      ref={projectsMenuRef}
+                      className="relative"
+                      onMouseEnter={() => setProjectsMenuOpen(true)}
+                      onMouseLeave={() => setProjectsMenuOpen(false)}
                     >
-                      {item.label}
-                    </Link>
+                      <div className="inline-flex items-center">
+                        <Link
+                          to={item.to}
+                          onClick={() => setProjectsMenuOpen(false)}
+                          className={`inline-flex items-center gap-1 rounded-xl px-3 py-2 text-sm font-semibold transition-colors ${
+                            isProjectsActive
+                              ? 'bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-sky-300'
+                              : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
+                          }`}
+                        >
+                          {item.label}
+                          <ChevronDown
+                            className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                              projectsMenuOpen ? 'rotate-180' : ''
+                            }`}
+                          />
+                        </Link>
+                      </div>
+
+                      {projectsMenuOpen && (
+                        <div className="absolute left-0 top-full pt-1.5 z-50">
+                          <div className="w-64 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xl py-2.5">
+                            <div className="px-2 space-y-0.5">
+                              <Link
+                                to="/projects?sort=popular"
+                                onClick={() => setProjectsMenuOpen(false)}
+                                className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-semibold text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                              >
+                                <TrendingUp className="h-4 w-4 text-blue-600 dark:text-sky-400" />
+                                ยอดนิยม (Popular)
+                              </Link>
+                              <Link
+                                to="/projects?sort=latest"
+                                onClick={() => setProjectsMenuOpen(false)}
+                                className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-semibold text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                              >
+                                <Sparkles className="h-4 w-4 text-amber-500" />
+                                ผลงานล่าสุด
+                              </Link>
+                            </div>
+
+                            <div className="my-2 border-t border-slate-100 dark:border-slate-800" />
+
+                            <div className="px-2 space-y-0.5 max-h-72 overflow-y-auto">
+                              {sortedCategories.map((cat) => (
+                                <Link
+                                  key={cat.id}
+                                  to={`/projects?category=${cat.id}`}
+                                  onClick={() => setProjectsMenuOpen(false)}
+                                  className="block rounded-xl px-3 py-2 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white truncate transition-colors"
+                                >
+                                  {cat.name}
+                                </Link>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                    </div>
                   );
                 }
+
                 return (
                   <NavLink
                     key={item.to}
                     to={item.to}
                     end={item.end}
-                    className={({ isActive }) => {
-                      const active = isActive && !(item.to === '/projects' && isCategoryRouteActive);
-                      return `inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold transition-colors ${
-                        active
-                          ? 'bg-blue-50 text-blue-700'
-                          : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900'
-                      }`;
-                    }}
+                    className={({ isActive }) =>
+                      `inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold transition-colors ${
+                        isActive
+                          ? 'bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-sky-300'
+                          : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
+                      }`
+                    }
                   >
                     {item.label}
                   </NavLink>
@@ -157,19 +265,21 @@ export const PublicLayout: React.FC = () => {
               })}
             </nav>
 
-            {/* Account & Options Popover + Mobile Toggle */}
-            <div className="flex items-center gap-2 shrink-0" ref={popoverRef}>
-              <div className="relative">
+            {/* Account & Options Popover + Theme Toggle + Mobile Toggle */}
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0" ref={popoverRef}>
+              <div className="relative hidden lg:block">
                 <button
                   type="button"
                   onClick={() => setPopoverOpen((prev) => !prev)}
-                  className="inline-flex items-center gap-2 rounded-full border border-slate-300 bg-white pl-2 pr-3 py-1.5 text-sm font-semibold text-slate-700 hover:border-blue-400 hover:bg-slate-50 transition-colors cursor-pointer"
+                  className="inline-flex min-h-10 items-center gap-1.5 sm:gap-2 rounded-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 pl-1.5 pr-2 sm:pl-2 sm:pr-3 py-1.5 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:border-blue-400 hover:bg-slate-50 dark:hover:bg-slate-700/80 transition-colors cursor-pointer"
+                  aria-expanded={popoverOpen}
+                  aria-label="บัญชีและเมนูผู้ใช้"
                 >
                   {currentStudent?.avatarUrl ? (
                     <img
                       src={currentStudent.avatarUrl}
                       alt={currentStudent.name}
-                      className="h-7 w-7 rounded-full object-cover border border-slate-200"
+                      className="h-7 w-7 rounded-full object-cover border border-slate-200 dark:border-slate-700"
                     />
                   ) : (
                     <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-[#0f294a] to-blue-600 text-xs font-bold text-white">
@@ -183,12 +293,12 @@ export const PublicLayout: React.FC = () => {
                 </button>
 
                 {popoverOpen && (
-                  <div className="absolute right-0 mt-2 w-72 rounded-2xl border border-slate-200 bg-white shadow-xl py-2 z-50">
+                  <div className="absolute right-0 mt-2 w-[min(18rem,calc(100vw-1.5rem))] rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xl py-2 z-50">
                     {/* Student status section */}
-                    <div className="px-4 py-2.5 border-b border-slate-100">
+                    <div className="px-4 py-2.5 border-b border-slate-100 dark:border-slate-800">
                       {currentStudent ? (
                         <div className="flex items-center gap-3">
-                          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-100 text-blue-800 font-bold text-sm shrink-0 overflow-hidden">
+                          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-100 dark:bg-blue-900/60 text-blue-800 dark:text-sky-200 font-bold text-sm shrink-0 overflow-hidden">
                             {currentStudent.avatarUrl ? (
                               <img src={currentStudent.avatarUrl} alt="" className="h-full w-full object-cover" />
                             ) : (
@@ -196,16 +306,16 @@ export const PublicLayout: React.FC = () => {
                             )}
                           </div>
                           <div className="min-w-0">
-                            <p className="text-sm font-bold text-slate-900 truncate">{currentStudent.name}</p>
-                            <p className="text-xs text-slate-500">
+                            <p className="text-sm font-bold text-slate-900 dark:text-white truncate">{currentStudent.name}</p>
+                            <p className="text-xs text-slate-500 dark:text-slate-400">
                               {currentStudent.studentCode} · {currentStudent.classroom}
                             </p>
                           </div>
                         </div>
                       ) : (
                         <div>
-                          <p className="text-xs font-semibold text-slate-500 uppercase">ผู้ใช้งานทั่วไป</p>
-                          <p className="text-xs text-slate-600 mt-0.5">
+                          <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase">ผู้ใช้งานทั่วไป</p>
+                          <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
                             เข้าสู่ระบบด้วยรหัสนักศึกษาเพื่อบันทึกดาวและดาวน์โหลดเอกสาร
                           </p>
                           <button
@@ -227,59 +337,64 @@ export const PublicLayout: React.FC = () => {
                     <div className="py-1.5">
                       <Link
                         to="/profile"
-                        className="flex items-center justify-between px-4 py-2 text-sm text-slate-700 hover:bg-slate-50"
+                        className="flex items-center justify-between px-4 py-2 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
                       >
                         <span className="inline-flex items-center gap-2.5">
-                          <User className="h-4 w-4 text-blue-600" />
+                          <User className="h-4 w-4 text-blue-600 dark:text-sky-400" />
                           โปรไฟล์ของฉัน
                         </span>
                       </Link>
                       <Link
                         to="/profile?tab=starred"
-                        className="flex items-center justify-between px-4 py-2 text-sm text-slate-700 hover:bg-slate-50"
+                        className="flex items-center justify-between px-4 py-2 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
                       >
                         <span className="inline-flex items-center gap-2.5">
                           <Star className="h-4 w-4 text-amber-500" />
                           รายการโปรดที่บันทึกไว้
                         </span>
                         {currentStudent && (
-                          <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-800">
+                          <span className="rounded-full bg-amber-100 dark:bg-amber-900/50 px-2 py-0.5 text-xs font-bold text-amber-800 dark:text-amber-300">
                             {currentStudent.starredProjectIds.length}
                           </span>
                         )}
                       </Link>
                     </div>
 
+                    <div className="pb-1.5">
+                      <Link to={currentStaff ? "/admin/scanner" : "/staff/login"} onClick={() => setPopoverOpen(false)} className="flex w-full items-center gap-2.5 px-4 py-2 text-left text-sm text-slate-500 dark:text-slate-400">
+                        <Camera className="h-4 w-4" /> สแกนเอกสาร
+                      </Link>
+                    </div>
                     {/* Menu switcher */}
-                    <div className="border-t border-slate-100 py-1.5">
+                    <div className="border-t border-slate-100 dark:border-slate-800 py-1.5">
                       <p className="px-4 py-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
                         สลับเมนูระบบ
                       </p>
                       <Link
                         to={currentStaff ? '/admin' : '/staff/login'}
-                        className="flex items-center justify-between px-4 py-2 text-sm text-slate-700 hover:bg-slate-50"
+                        className="flex items-center justify-between px-4 py-2 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
                       >
                         <span className="inline-flex items-center gap-2.5">
-                          <ShieldCheck className="h-4 w-4 text-teal-600" />
+                          <ShieldCheck className="h-4 w-4 text-teal-600 dark:text-teal-400" />
                           {currentStaff ? 'เข้าสู่ระบบจัดการเจ้าหน้าที่' : 'เข้าสู่ระบบเจ้าหน้าที่ / อาจารย์'}
                         </span>
                       </Link>
                       {currentStaff && (
-                        <div className="mx-4 mt-1 rounded-lg bg-teal-50 px-2.5 py-1.5 text-[11px] text-teal-800">
+                        <div className="mx-4 mt-1 rounded-lg bg-teal-50 dark:bg-teal-950/60 px-2.5 py-1.5 text-[11px] text-teal-800 dark:text-teal-300">
                           ล็อกอินเจ้าหน้าที่: <strong>{currentStaff.name}</strong> ({currentStaff.role})
                         </div>
                       )}
                     </div>
 
                     {currentStudent && (
-                      <div className="border-t border-slate-100 pt-1.5">
+                      <div className="border-t border-slate-100 dark:border-slate-800 pt-1.5">
                         <button
                           type="button"
                           onClick={() => {
                             logoutStudent();
                             setPopoverOpen(false);
                           }}
-                          className="w-full flex items-center gap-2.5 px-4 py-2 text-sm text-rose-600 hover:bg-rose-50 cursor-pointer"
+                          className="w-full flex items-center gap-2.5 px-4 py-2 text-sm text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer"
                         >
                           <LogOut className="h-4 w-4" />
                           ออกจากระบบนักศึกษา
@@ -292,8 +407,19 @@ export const PublicLayout: React.FC = () => {
 
               <button
                 type="button"
+                onClick={toggleTheme}
+                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-amber-300 hover:border-blue-400 hover:bg-slate-50 dark:hover:bg-slate-700/80 transition-colors cursor-pointer"
+                aria-label={isDark ? 'สลับเป็นโหมดสว่าง' : 'สลับเป็นโหมดมืด'}
+                title={isDark ? 'โหมดสว่าง' : 'โหมดมืด'}
+              >
+                {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+              </button>
+
+              <button
+                type="button"
                 onClick={() => setMobileMenuOpen((prev) => !prev)}
-                className="lg:hidden inline-flex items-center justify-center rounded-xl border border-slate-300 p-2 text-slate-700 hover:bg-slate-100 cursor-pointer"
+                className="lg:hidden inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                aria-expanded={mobileMenuOpen}
                 aria-label="เปิดเมนูนำทาง"
               >
                 {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -303,37 +429,37 @@ export const PublicLayout: React.FC = () => {
 
           {/* Mobile Menu Drawer */}
           {mobileMenuOpen && (
-            <div className="lg:hidden border-t border-slate-200 py-3 space-y-3">
-              <form onSubmit={handleDockedSearchSubmit} className="relative">
-                <Search className="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                <input
-                  type="search"
-                  value={dockedQuery}
-                  onChange={(e) => setDockedQuery(e.target.value)}
-                  placeholder="ค้นหาชื่อผลงาน ผู้จัดทำ รหัสโครงงาน..."
-                  className="w-full rounded-xl border border-slate-300 bg-slate-50 pl-9 pr-4 py-2 text-sm focus:bg-white focus:border-blue-600 outline-hidden"
-                />
-              </form>
-              <div className="grid grid-cols-2 gap-1.5">
+            <div className="lg:hidden border-t border-slate-200 dark:border-slate-800 py-3 space-y-3 max-h-[calc(100dvh-4.5rem)] overflow-y-auto overscroll-contain">
+              <button type="button" onClick={() => { setMobileMenuOpen(false); openAuthModal(null); }}
+                className="flex w-full min-h-11 items-center justify-center gap-2 rounded-xl bg-blue-700 px-3 py-2 text-sm font-semibold text-white">
+                <LogIn className="h-4 w-4" /> เข้าสู่ระบบ / ลงทะเบียนนักศึกษา
+              </button>
+              <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-1.5">
                 {navItems.map((item) => {
                   const Icon = item.icon;
                   return (
                     <Link
                       key={item.label}
                       to={item.to}
-                      className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-700 hover:bg-blue-50 hover:text-blue-700"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="flex min-h-11 items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-blue-50 dark:hover:bg-slate-800 hover:text-blue-700 dark:hover:text-sky-300"
                     >
-                      <Icon className="h-4 w-4 text-blue-600" />
-                      {item.label}
+                      <Icon className="h-4 w-4 text-blue-600 dark:text-sky-400 shrink-0" />
+                      <span className="truncate">{item.label}</span>
                     </Link>
                   );
                 })}
+                <Link to="/profile?tab=starred" onClick={() => setMobileMenuOpen(false)}
+                  className="flex min-h-11 items-center gap-2.5 px-3.5 text-sm font-semibold">
+                  <Star className="h-4 w-4 text-amber-500" /> รายการที่บันทึกไว้
+                </Link>
                 <Link
                   to={currentStaff ? '/admin' : '/staff/login'}
-                  className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold text-teal-700 bg-teal-50/70"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex min-h-11 items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-teal-700 dark:text-teal-300 bg-teal-50/70 dark:bg-teal-950/50"
                 >
-                  <ShieldCheck className="h-4 w-4 text-teal-600" />
-                  ระบบเจ้าหน้าที่
+                  <ShieldCheck className="h-4 w-4 text-teal-600 dark:text-teal-400 shrink-0" />
+                  <span className="truncate">ระบบเจ้าหน้าที่</span>
                 </Link>
               </div>
             </div>
@@ -341,14 +467,33 @@ export const PublicLayout: React.FC = () => {
         </div>
       </header>
 
+      <div className="fixed bottom-5 right-5 z-50 flex flex-col items-center gap-2 lg:hidden">
+        {fabOpen && (
+          <>
+            <Link to={currentStaff ? "/admin/scanner" : "/staff/login"} onClick={() => setFabOpen(false)} aria-label="สแกนเอกสาร" title="สแกนเอกสาร" className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-blue-700 shadow-md"><Camera className="h-5 w-5" /></Link>
+            {[
+              { to: '/profile', label: 'โปรไฟล์', icon: User },
+              { to: '/#stats', label: 'สถิติ', icon: BarChart3 },
+              { to: '/about', label: 'เกี่ยวกับเรา', icon: Info },
+            ].map(({ to, label, icon: Icon }) => (
+              <Link key={to} to={to} onClick={() => setFabOpen(false)} aria-label={label} title={label}
+                className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-blue-700 shadow-md"><Icon className="h-5 w-5" /></Link>
+            ))}
+          </>
+        )}
+        <button type="button" aria-label={fabOpen ? 'ปิดเมนู' : 'เปิดเมนูด่วน'} aria-expanded={fabOpen}
+          onClick={() => setFabOpen(v => !v)} className="flex h-14 w-14 items-center justify-center rounded-full bg-blue-700 text-white shadow-lg">
+          {fabOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+        </button>
+      </div>
       {/* Page Body */}
-      <main className="flex-1">
-        <Outlet />
+      <main id="main-content" tabIndex={-1} className="flex-1">
+        <AnimatedOutlet />
       </main>
 
       {/* Footer (3 columns + quick links + college contact) */}
-      <footer className="mt-16 border-t border-slate-200 bg-[#0f294a] text-slate-200">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12">
+      <footer className="mt-16 rounded-t-3xl sm:rounded-t-[2rem] overflow-hidden border-t border-slate-200 dark:border-slate-800 bg-[#0f294a] dark:bg-slate-900 text-slate-200">
+        <div className="w-full px-4 sm:px-6 lg:px-10 xl:px-12 py-12">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 lg:gap-12">
             {/* Column 1: Site identity */}
             <div className="space-y-4">
@@ -368,24 +513,18 @@ export const PublicLayout: React.FC = () => {
               </p>
             </div>
 
-            {/* Column 2: Quick Links & Categories */}
-            <div>
+            {/* Column 2: Categories */}
+            <div className="hidden md:block">
               <h3 className="text-sm font-bold text-white mb-4 flex items-center gap-2">
                 <GraduationCap className="h-4 w-4 text-amber-400" />
-                เมนูลัดและหมวดหมู่ผลงาน
+                หมวดหมู่ผลงาน
               </h3>
-              <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-xs sm:text-sm">
-                <Link to="/" className="text-slate-300 hover:text-white transition-colors">หน้าหลัก</Link>
-                <Link to="/projects" className="text-slate-300 hover:text-white transition-colors">ผลงานทั้งหมด</Link>
-                <Link to="/projects?view=categories" className="text-slate-300 hover:text-white transition-colors">หมวดหมู่ผลงาน</Link>
-                <Link to="/profile" className="text-slate-300 hover:text-white transition-colors">โปรไฟล์ของฉัน</Link>
-                <Link to="/about" className="text-slate-300 hover:text-white transition-colors">เกี่ยวกับเรา</Link>
-                <Link to="/staff/login" className="text-sky-300 hover:text-white transition-colors">เข้าสู่ระบบเจ้าหน้าที่</Link>
+              <div className="flex flex-col gap-2 text-xs sm:text-sm">
                 {categories.slice(0, 4).map((cat) => (
                   <Link
                     key={cat.id}
                     to={`/projects?category=${cat.id}`}
-                    className="text-slate-400 hover:text-sky-200 truncate col-span-2 transition-colors"
+                    className="text-slate-300 hover:text-sky-200 truncate transition-colors"
                   >
                     · {cat.name}
                   </Link>
@@ -394,7 +533,7 @@ export const PublicLayout: React.FC = () => {
             </div>
 
             {/* Column 3: College Contact */}
-            <div>
+            <div className="hidden md:block">
               <h3 className="text-sm font-bold text-white mb-4">ติดต่อวิทยาลัยเทคนิคแม่สอด</h3>
               <div className="space-y-3 text-xs sm:text-sm text-slate-300">
                 <p className="flex items-start gap-2.5 leading-relaxed">
@@ -410,8 +549,8 @@ export const PublicLayout: React.FC = () => {
           </div>
 
           <div className="mt-10 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
-            <p>© {new Date().getFullYear()} สาขาเทคโนโลยีธุรกิจดิจิทัล วิทยาลัยเทคนิคแม่สอด · Digital Business Technology</p>
-            <p>พัฒนาโดย นักเรียนระดับชั้น ปวช.3/1 (นาย พงษ์, นาย ตรีเทพ วังสิงห์, นาย ซานซาน)</p>
+            <p>© {new Date().getFullYear()} สาขาเทคโนโลยีธุรกิจดิจิทัล วิทยาลัยเทคนิคแม่สอด <span className="block sm:inline">· Digital Business Technology</span></p>
+            <p className="w-full sm:w-auto truncate text-center sm:text-left">สร้างโดย นักเรียนระดับชั้น ปวช.3/1 (นาย ซานซาน, นาย ตรีเทพ วังสิงห์, นาย พงษ์)</p>
           </div>
         </div>
       </footer>

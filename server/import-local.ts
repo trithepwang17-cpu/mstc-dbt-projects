@@ -1,3 +1,4 @@
+import { CATEGORIES_INSERT, DEPARTMENTS_INSERT, AUTHORS_INSERT, PROJECTS_INSERT, replaceInsert } from './data-inserts.js';
 // นำเข้าข้อมูลเดิมที่เคยกรอกไว้ใน localStorage ของเบราว์เซอร์เครื่องเก่า เข้า Turso
 //   1) เปิดเว็บเวอร์ชันเก่าในเครื่องที่มีข้อมูล → F12 → Console แล้วรันโค้ดใน README หัวข้อ "ย้ายข้อมูลเก่า"
 //   2) npm run db:import -- mstc-export.json
@@ -18,11 +19,11 @@ const d = JSON.parse(readFileSync(file, 'utf8')) as {
 };
 
 const s: InStatement[] = [];
-for (const c of d.categories ?? []) s.push({ sql: 'INSERT OR REPLACE INTO categories (id,name,slug,description,icon_name,color,sort_order) VALUES (?,?,?,?,?,?,?)', args: [c.id, c.name, c.slug, c.description, c.iconName, c.color, c.order] });
-for (const x of d.departments ?? []) s.push({ sql: 'INSERT OR REPLACE INTO departments (id,code,name,sort_order) VALUES (?,?,?,?)', args: [x.id, x.code, x.name, x.order] });
+for (const c of d.categories ?? []) s.push({ sql: replaceInsert(CATEGORIES_INSERT), args: [c.id, c.name, c.slug, c.description, c.iconName, c.color, c.order] });
+for (const x of d.departments ?? []) s.push({ sql: replaceInsert(DEPARTMENTS_INSERT), args: [x.id, x.code, x.name, x.order] });
 for (const t of d.projectTypes ?? []) s.push({ sql: 'INSERT OR IGNORE INTO project_types (name) VALUES (?)', args: [t] });
-for (const a of d.authors ?? []) s.push({ sql: 'INSERT OR REPLACE INTO authors (id,student_code,name,level,classroom,department,bio,avatar_url,skills,contacts,joined_at,followers_count) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)', args: [a.id, a.studentCode, a.name, a.level, a.classroom, a.department, a.bio, a.avatarUrl ?? null, j(a.skills), j(a.contacts), a.joinedAt, a.followersCount] });
-for (const p of d.projects ?? []) s.push({ sql: `INSERT OR REPLACE INTO projects (id,project_code,title,subtitle,type,category_id,department_name,level,academic_year,status,featured,cover_image,gallery,abstract,background,objectives,methodology,benefits,author_ids,advisor,technologies,attachments,views,stars_count,review_notes,created_at,updated_at) VALUES (${Array(27).fill('?').join(',')})`, args: [p.id, p.projectCode, p.title, p.subtitle, p.type, p.categoryId, p.departmentName, p.level, p.academicYear, p.status, p.featured ? 1 : 0, p.coverImage, j(p.gallery), p.abstract, p.background, j(p.objectives), j(p.methodology), j(p.benefits), j(p.authorIds), p.advisor, j(p.technologies), j(p.attachments), p.views, p.starsCount, j(p.reviewNotes), p.createdAt, p.updatedAt] });
+for (const a of d.authors ?? []) s.push({ sql: replaceInsert(AUTHORS_INSERT), args: [a.id, a.studentCode, a.name, a.level, a.classroom, a.department, a.bio, a.avatarUrl ?? null, j(a.skills), j(a.contacts), a.joinedAt, a.followersCount] });
+for (const p of d.projects ?? []) s.push({ sql: replaceInsert(PROJECTS_INSERT), args: [p.id, p.projectCode, p.title, p.subtitle, p.type, p.categoryId, p.departmentName, p.level, p.academicYear, p.status, p.featured ? 1 : 0, p.coverImage, j(p.gallery), p.abstract, p.background, j(p.objectives), j(p.methodology), j(p.benefits), j(p.authorIds), p.advisor, j(p.technologies), j(p.attachments), p.views, p.starsCount, j(p.reviewNotes), p.createdAt, p.updatedAt] });
 
 // นักศึกษา: รหัสผ่านเดิมเป็นข้อความธรรมดา → นำมา hash (เก็บรหัสเดิมไว้ใช้ต่อ); ถ้าว่างให้สุ่มและแจ้งท้ายสคริปต์
 const issued: string[] = [];

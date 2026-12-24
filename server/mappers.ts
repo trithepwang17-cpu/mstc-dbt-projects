@@ -1,5 +1,5 @@
 import type { Row } from '@libsql/client';
-import type { Author, Category, DepartmentItem, Project, StaffUser, StudentUser } from '../src/types';
+import type { Author, Category, DepartmentItem, Project, ScannedDocument, StaffUser, StudentUser } from '../src/types';
 
 const parse = <T>(v: unknown, fallback: T): T => {
   try { return typeof v === 'string' ? (JSON.parse(v) as T) : fallback; } catch { return fallback; }
@@ -53,6 +53,11 @@ export type PublicStaff = Omit<StaffUser, 'password'>;
 export const toStaff = (r: Row): PublicStaff => ({
   id: str(r.id), username: str(r.username), name: str(r.name),
   role: str(r.role) as StaffUser['role'], roleLabel: str(r.role_label), position: str(r.position),
+});
+
+export const toScannedDocument = (r: Row): ScannedDocument => ({
+  id: str(r.id), name: str(r.name), pageCount: num(r.page_count), size: num(r.size),
+  createdBy: str(r.created_by), createdAt: str(r.created_at),
 });
 
 export const j = (v: unknown) => JSON.stringify(v ?? null);

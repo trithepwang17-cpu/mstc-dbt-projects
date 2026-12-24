@@ -1,10 +1,10 @@
 import React, { useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { AppProvider } from './context/AppContext';
+import { ThemeProvider } from './context/ThemeContext';
 import { PublicLayout } from './components/PublicLayout';
 import { AdminLayout } from './components/AdminLayout';
 import { AuthGateModal } from './components/AuthGateModal';
-import { QuickViewModal } from './components/QuickViewModal';
 import { ToastContainer } from './components/ToastContainer';
 
 import { HomePage } from './pages/HomePage';
@@ -15,6 +15,7 @@ import { AuthorProfilePage } from './pages/AuthorProfilePage';
 import { AboutPage } from './pages/AboutPage';
 import { StaffLoginPage } from './pages/StaffLoginPage';
 
+import { DocumentScannerPage } from './pages/admin/DocumentScannerPage';
 import { AdminDashboardPage } from './pages/admin/AdminDashboardPage';
 import { ManageProjectsPage } from './pages/admin/ManageProjectsPage';
 import { ProjectFormPage } from './pages/admin/ProjectFormPage';
@@ -31,7 +32,8 @@ const ScrollToTop: React.FC = () => {
 
 export const App: React.FC = () => {
   return (
-    <AppProvider>
+    <ThemeProvider>
+      <AppProvider>
       <BrowserRouter>
         <ScrollToTop />
         <Routes>
@@ -49,6 +51,7 @@ export const App: React.FC = () => {
           {/* Staff / Admin Layout (5 pages) */}
           <Route path="/admin" element={<AdminLayout />}>
             <Route index element={<AdminDashboardPage />} />
+            <Route path="scanner" element={<DocumentScannerPage />} />
             <Route path="projects" element={<ManageProjectsPage />} />
             <Route path="projects/new" element={<ProjectFormPage />} />
             <Route path="projects/:id/edit" element={<ProjectFormPage />} />
@@ -60,10 +63,10 @@ export const App: React.FC = () => {
         </Routes>
 
         <AuthGateModal />
-        <QuickViewModal />
         <ToastContainer />
       </BrowserRouter>
     </AppProvider>
+    </ThemeProvider>
   );
 };
 

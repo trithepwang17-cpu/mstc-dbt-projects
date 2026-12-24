@@ -194,7 +194,7 @@ export const AuthorProfilePage: React.FC = () => {
             ยังไม่มีผลงานเผยแพร่สาธารณะในขณะนี้
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-6">
             {authorProjects.map((proj) => (
               <ProjectCard key={proj.id} project={proj} />
             ))}
