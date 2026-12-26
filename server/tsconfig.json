@@ -3,5 +3,5 @@
     "target": "ES2022", "module": "ESNext", "moduleResolution": "bundler", "strict": true, "skipLibCheck": true,
     "noEmit": true, "types": ["node"], "lib": ["ES2023", "DOM"], "allowImportingTsExtensions": true, "isolatedModules": true
   },
-  "include": ["./**/*.ts", "../api/**/*.ts", "../src/types/index.ts", "../src/data/seedData.ts", "../src/utils/coverGenerator.ts"]
+  "include": ["./**/*.ts", "../api/**/*.ts", "../src/types/index.ts", "../src/utils/coverGenerator.ts"]
 }
