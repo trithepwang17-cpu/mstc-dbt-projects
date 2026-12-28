@@ -8,16 +8,16 @@ const str = (v: unknown) => (v == null ? '' : String(v));
 const num = (v: unknown) => Number(v ?? 0);
 
 export const toCategory = (r: Row): Category => ({
-  id: str(r.id), name: str(r.name), slug: str(r.slug), description: str(r.description),
+  id: str(r.category_id), name: str(r.name), slug: str(r.slug), description: str(r.description),
   iconName: str(r.icon_name), color: str(r.color), order: num(r.sort_order),
 });
 
 export const toDepartment = (r: Row): DepartmentItem => ({
-  id: str(r.id), code: str(r.code), name: str(r.name), order: num(r.sort_order),
+  id: str(r.department_id), code: str(r.code), name: str(r.name), order: num(r.sort_order),
 });
 
 export const toAuthor = (r: Row, withContacts: boolean): Author => ({
-  id: str(r.id), studentCode: str(r.student_code), name: str(r.name),
+  id: str(r.author_id), studentCode: str(r.student_code), name: str(r.name),
   level: str(r.level) as Author['level'], classroom: str(r.classroom), department: str(r.department),
   bio: str(r.bio), avatarUrl: r.avatar_url == null ? undefined : str(r.avatar_url),
   skills: parse<string[]>(r.skills, []),
@@ -26,7 +26,7 @@ export const toAuthor = (r: Row, withContacts: boolean): Author => ({
 });
 
 export const toProject = (r: Row): Project => ({
-  id: str(r.id), projectCode: str(r.project_code), title: str(r.title), subtitle: str(r.subtitle),
+  id: str(r.project_id), projectCode: str(r.project_code), title: str(r.title), subtitle: str(r.subtitle),
   type: str(r.type), categoryId: str(r.category_id), departmentName: str(r.department_name),
   level: str(r.level) as Project['level'], academicYear: str(r.academic_year),
   status: str(r.status) as Project['status'], featured: num(r.featured) === 1,
@@ -41,7 +41,7 @@ export const toProject = (r: Row): Project => ({
 // ไม่ส่ง password / password_hash ออกไปยัง client เด็ดขาด
 export type PublicStudent = Omit<StudentUser, 'password'>;
 export const toStudent = (r: Row, starred: string[], followed: string[]): PublicStudent => ({
-  id: str(r.id), studentCode: str(r.student_code), name: str(r.name),
+  id: str(r.student_id), studentCode: str(r.student_code), name: str(r.name),
   level: str(r.level) as StudentUser['level'], classroom: str(r.classroom), department: str(r.department),
   bio: str(r.bio), avatarUrl: r.avatar_url == null ? undefined : str(r.avatar_url),
   contacts: parse(r.contacts, {}), starredProjectIds: starred, followedAuthorIds: followed,
@@ -51,12 +51,12 @@ export const toStudent = (r: Row, starred: string[], followed: string[]): Public
 
 export type PublicStaff = Omit<StaffUser, 'password'>;
 export const toStaff = (r: Row): PublicStaff => ({
-  id: str(r.id), username: str(r.username), name: str(r.name),
+  id: str(r.staff_id), username: str(r.username), name: str(r.name),
   role: str(r.role) as StaffUser['role'], roleLabel: str(r.role_label), position: str(r.position),
 });
 
 export const toScannedDocument = (r: Row): ScannedDocument => ({
-  id: str(r.id), name: str(r.name), pageCount: num(r.page_count), size: num(r.size),
+  id: str(r.scanned_document_id), name: str(r.name), pageCount: num(r.page_count), size: num(r.size),
   createdBy: str(r.created_by), createdAt: str(r.created_at),
 });
 

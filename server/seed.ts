@@ -61,7 +61,7 @@ for (const st of SEED_STAFF) {
   const pw = process.env.SEED_STAFF_PASSWORD || randomBytes(9).toString('base64url');
   issued.push(`  ${st.username.padEnd(10)} (${st.role})  รหัสผ่าน: ${pw}`);
   stmts.push({
-    sql: 'INSERT INTO staff (id,username,password_hash,name,role,role_label,position) VALUES (?,?,?,?,?,?,?)',
+    sql: 'INSERT INTO staff (staff_id,username,password_hash,name,role,role_label,position) VALUES (?,?,?,?,?,?,?)',
     args: [st.id, st.username, await hashPassword(pw), st.name, st.role, st.roleLabel, st.position],
   });
 }
@@ -69,7 +69,7 @@ for (const st of SEED_STAFF) {
 if (demoStudents) {
   for (const s of SEED_STUDENTS) {
     stmts.push({
-      sql: `INSERT INTO students (id,student_code,password_hash,name,level,classroom,department,bio,avatar_url,contacts,linked_author_id,joined_at)
+      sql: `INSERT INTO students (student_id,student_code,password_hash,name,level,classroom,department,bio,avatar_url,contacts,linked_author_id,joined_at)
             VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`,
       args: [s.id, s.studentCode, await hashPassword(s.password), s.name, s.level, s.classroom, s.department, s.bio, s.avatarUrl ?? null,
         j(s.contacts), s.linkedAuthorId ?? null, s.joinedAt],

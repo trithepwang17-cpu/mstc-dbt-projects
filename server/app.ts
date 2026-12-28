@@ -78,12 +78,12 @@ function setSession(c: Context, kind: SessionKind, id: string) {
 async function currentStudentRow(c: Context): Promise<Row | null> {
   const id = readToken(getCookie(c, COOKIE.student), 'student');
   if (!id) return null;
-  return (await db.execute({ sql: 'SELECT * FROM students WHERE id = ?', args: [id] })).rows[0] ?? null;
+  return (await db.execute({ sql: 'SELECT * FROM students WHERE student_id = ?', args: [id] })).rows[0] ?? null;
 }
 async function currentStaffRow(c: Context): Promise<Row | null> {
   const id = readToken(getCookie(c, COOKIE.staff), 'staff');
   if (!id) return null;
-  return (await db.execute({ sql: 'SELECT * FROM staff WHERE id = ?', args: [id] })).rows[0] ?? null;
+  return (await db.execute({ sql: 'SELECT * FROM staff WHERE staff_id = ?', args: [id] })).rows[0] ?? null;
 }
 async function requireStudent(c: Context): Promise<Row> {
   const r = await currentStudentRow(c);
@@ -98,7 +98,7 @@ async function requireStaff(c: Context, roles?: string[]): Promise<Row> {
 }
 
 async function studentView(row: Row) {
-  const id = String(row.id);
+  const id = String(row.student_id);
   const [st, fo] = await db.batch([
     { sql: 'SELECT project_id FROM student_stars WHERE student_id = ?', args: [id] },
     { sql: 'SELECT author_id FROM student_follows WHERE student_id = ?', args: [id] },
@@ -138,7 +138,7 @@ app.get('/api/bootstrap', async (c) => {
 
   return c.json({
     projects: projects.rows.map(toProject),
-    authors: authors.rows.map((r) => toAuthor(r, isStaff || unlocked.has(String(r.id)))),
+    authors: authors.rows.map((r) => toAuthor(r, isStaff || unlocked.has(String(r.author_id)))),
     ...tax,
     currentStudent: student,
     currentStaff: staffRow ? toStaff(staffRow) : null,
@@ -147,7 +147,7 @@ app.get('/api/bootstrap', async (c) => {
 
 // ---------- projects: ค้นหา กรอง เรียงลำดับ และแบ่งหน้าฝั่งเซิร์ฟเวอร์ ----------
 const LIST_COLUMNS =
-  'id, project_code, title, subtitle, type, category_id, department_name, level, academic_year, status, featured, cover_image, abstract, author_ids, advisor, technologies, views, stars_count, created_at, updated_at';
+  'project_id, project_code, title, subtitle, type, category_id, department_name, level, academic_year, status, featured, cover_image, abstract, author_ids, advisor, technologies, views, stars_count, created_at, updated_at';
 
 app.get('/api/projects', async (c) => {
   const staffRow = await currentStaffRow(c);
@@ -201,7 +201,7 @@ app.get('/api/projects', async (c) => {
   if (q) {
     const like = `%${q}%`;
     where.push(
-      `(LOWER(title) LIKE ? OR LOWER(subtitle) LIKE ? OR LOWER(project_code) LIKE ? OR LOWER(abstract) LIKE ? OR LOWER(advisor) LIKE ? OR LOWER(type) LIKE ? OR LOWER(technologies) LIKE ? OR EXISTS (SELECT 1 FROM authors a WHERE LOWER(a.name || ' ' || a.classroom) LIKE ? AND instr(projects.author_ids, '"' || a.id || '"') > 0))`
+      `(LOWER(title) LIKE ? OR LOWER(subtitle) LIKE ? OR LOWER(project_code) LIKE ? OR LOWER(abstract) LIKE ? OR LOWER(advisor) LIKE ? OR LOWER(type) LIKE ? OR LOWER(technologies) LIKE ? OR EXISTS (SELECT 1 FROM authors a WHERE LOWER(a.name || ' ' || a.classroom) LIKE ? AND instr(projects.author_ids, '"' || a.author_id || '"') > 0))`
     );
     args.push(like, like, like, like, like, like, like, like);
   }
@@ -272,7 +272,7 @@ app.post('/api/auth/student/login', async (c) => {
   const ok = row && typeof b.password === 'string' && (await verifyPassword(b.password, String(row.password_hash)));
   if (!ok) { recordFail(key); throw new HttpError(401, 'รหัสนักศึกษาหรือรหัสผ่านไม่ถูกต้อง'); }
   clearFails(key);
-  setSession(c, 'student', String(row.id));
+  setSession(c, 'student', String(row.student_id));
   return c.json({ ok: true, student: await studentView(row) });
 });
 
@@ -290,14 +290,14 @@ app.post('/api/auth/student/register', async (c) => {
   const a = (await db.execute({ sql: 'SELECT * FROM authors WHERE student_code = ? LIMIT 1', args: [code] })).rows[0];
   const id = `stu-${randomUUID().slice(0, 8)}`;
   await db.execute({
-    sql: `INSERT INTO students (id, student_code, password_hash, name, level, classroom, department, bio, avatar_url, contacts, linked_author_id, joined_at)
+    sql: `INSERT INTO students (student_id, student_code, password_hash, name, level, classroom, department, bio, avatar_url, contacts, linked_author_id, joined_at)
           VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`,
     args: [id, code, await hashPassword(password), name, lv, classroom, 'สาขาเทคโนโลยีธุรกิจดิจิทัล',
       a ? String(a.bio) : `นักศึกษา${classroom} สาขาเทคโนโลยีธุรกิจดิจิทัล วิทยาลัยเทคนิคแม่สอด`,
-      a?.avatar_url == null ? null : String(a.avatar_url), a ? String(a.contacts) : '{}', a ? String(a.id) : null, today()],
+      a?.avatar_url == null ? null : String(a.avatar_url), a ? String(a.contacts) : '{}', a ? String(a.author_id) : null, today()],
   });
   setSession(c, 'student', id);
-  const row = (await db.execute({ sql: 'SELECT * FROM students WHERE id = ?', args: [id] })).rows[0];
+  const row = (await db.execute({ sql: 'SELECT * FROM students WHERE student_id = ?', args: [id] })).rows[0];
   return c.json({ ok: true, student: await studentView(row) });
 });
 
@@ -315,17 +315,17 @@ app.patch('/api/me/profile', async (c) => {
     contacts: b.contacts !== undefined ? j(contacts(b.contacts)) : String(me.contacts),
   };
   const stmts = [{
-    sql: 'UPDATE students SET name=?, level=?, classroom=?, bio=?, avatar_url=?, contacts=? WHERE id=?',
-    args: [next.name, next.level, next.classroom, next.bio, next.avatar, next.contacts, String(me.id)],
+    sql: 'UPDATE students SET name=?, level=?, classroom=?, bio=?, avatar_url=?, contacts=? WHERE student_id = ?',
+    args: [next.name, next.level, next.classroom, next.bio, next.avatar, next.contacts, String(me.student_id)],
   }];
   if (me.linked_author_id) {
     stmts.push({
-      sql: 'UPDATE authors SET name=?, level=?, classroom=?, bio=?, avatar_url=?, contacts=? WHERE id=?',
+      sql: 'UPDATE authors SET name=?, level=?, classroom=?, bio=?, avatar_url=?, contacts=? WHERE author_id = ?',
       args: [next.name, next.level, next.classroom, next.bio, next.avatar, next.contacts, String(me.linked_author_id)],
     });
   }
   await db.batch(stmts, 'write');
-  const row = (await db.execute({ sql: 'SELECT * FROM students WHERE id = ?', args: [String(me.id)] })).rows[0];
+  const row = (await db.execute({ sql: 'SELECT * FROM students WHERE student_id = ?', args: [String(me.student_id)] })).rows[0];
   return c.json({ ok: true, student: await studentView(row) });
 });
 
@@ -335,7 +335,7 @@ app.post('/api/me/password', async (c) => {
   if (typeof b.currentPassword !== 'string' || !(await verifyPassword(b.currentPassword, String(me.password_hash))))
     throw new HttpError(400, 'รหัสผ่านปัจจุบันไม่ถูกต้อง');
   if (typeof b.newPassword !== 'string' || b.newPassword.length < 4) throw new HttpError(400, 'รหัสผ่านใหม่ต้องมีอย่างน้อย 4 ตัวอักษร');
-  await db.execute({ sql: 'UPDATE students SET password_hash = ? WHERE id = ?', args: [await hashPassword(b.newPassword), String(me.id)] });
+  await db.execute({ sql: 'UPDATE students SET password_hash = ? WHERE student_id = ?', args: [await hashPassword(b.newPassword), String(me.student_id)] });
   return c.json({ ok: true });
 });
 
@@ -343,15 +343,15 @@ app.post('/api/me/password', async (c) => {
 app.post('/api/projects/:id/star', async (c) => {
   const me = await requireStudent(c);
   const pid = c.req.param('id');
-  const p = (await db.execute({ sql: "SELECT id FROM projects WHERE id = ? AND status = 'published'", args: [pid] })).rows[0];
+  const p = (await db.execute({ sql: "SELECT project_id FROM projects WHERE project_id = ? AND status = 'published'", args: [pid] })).rows[0];
   if (!p) throw new HttpError(404, 'ไม่พบโครงงาน');
   const tx = await db.transaction('write');
   try {
-    const del = await tx.execute({ sql: 'DELETE FROM student_stars WHERE student_id=? AND project_id=?', args: [String(me.id), pid] });
+    const del = await tx.execute({ sql: 'DELETE FROM student_stars WHERE student_id=? AND project_id=?', args: [String(me.student_id), pid] });
     const starred = del.rowsAffected === 0;
-    if (starred) await tx.execute({ sql: 'INSERT INTO student_stars (student_id, project_id) VALUES (?,?)', args: [String(me.id), pid] });
-    await tx.execute({ sql: 'UPDATE projects SET stars_count = MAX(0, stars_count + ?) WHERE id = ?', args: [starred ? 1 : -1, pid] });
-    const cnt = (await tx.execute({ sql: 'SELECT stars_count FROM projects WHERE id = ?', args: [pid] })).rows[0];
+    if (starred) await tx.execute({ sql: 'INSERT INTO student_stars (student_id, project_id) VALUES (?,?)', args: [String(me.student_id), pid] });
+    await tx.execute({ sql: 'UPDATE projects SET stars_count = MAX(0, stars_count + ?) WHERE project_id = ?', args: [starred ? 1 : -1, pid] });
+    const cnt = (await tx.execute({ sql: 'SELECT stars_count FROM projects WHERE project_id = ?', args: [pid] })).rows[0];
     await tx.commit();
     return c.json({ ok: true, starred, starsCount: Number(cnt.stars_count) });
   } finally { tx.close(); }
@@ -360,14 +360,14 @@ app.post('/api/projects/:id/star', async (c) => {
 app.post('/api/authors/:id/follow', async (c) => {
   const me = await requireStudent(c);
   const aid = c.req.param('id');
-  if (!(await db.execute({ sql: 'SELECT 1 FROM authors WHERE id = ?', args: [aid] })).rows.length) throw new HttpError(404, 'ไม่พบผู้จัดทำ');
+  if (!(await db.execute({ sql: 'SELECT 1 FROM authors WHERE author_id = ?', args: [aid] })).rows.length) throw new HttpError(404, 'ไม่พบผู้จัดทำ');
   const tx = await db.transaction('write');
   try {
-    const del = await tx.execute({ sql: 'DELETE FROM student_follows WHERE student_id=? AND author_id=?', args: [String(me.id), aid] });
+    const del = await tx.execute({ sql: 'DELETE FROM student_follows WHERE student_id=? AND author_id=?', args: [String(me.student_id), aid] });
     const followed = del.rowsAffected === 0;
-    if (followed) await tx.execute({ sql: 'INSERT INTO student_follows (student_id, author_id) VALUES (?,?)', args: [String(me.id), aid] });
-    await tx.execute({ sql: 'UPDATE authors SET followers_count = MAX(0, followers_count + ?) WHERE id = ?', args: [followed ? 1 : -1, aid] });
-    const row = (await tx.execute({ sql: 'SELECT * FROM authors WHERE id = ?', args: [aid] })).rows[0];
+    if (followed) await tx.execute({ sql: 'INSERT INTO student_follows (student_id, author_id) VALUES (?,?)', args: [String(me.student_id), aid] });
+    await tx.execute({ sql: 'UPDATE authors SET followers_count = MAX(0, followers_count + ?) WHERE author_id = ?', args: [followed ? 1 : -1, aid] });
+    const row = (await tx.execute({ sql: 'SELECT * FROM authors WHERE author_id = ?', args: [aid] })).rows[0];
     await tx.commit();
     // ส่งช่องทางติดต่อกลับมาเฉพาะตอนที่ติดตามอยู่
     const own = String(me.linked_author_id ?? '') === aid;
@@ -376,7 +376,7 @@ app.post('/api/authors/:id/follow', async (c) => {
 });
 
 app.post('/api/projects/:id/view', async (c) => {
-  await db.execute({ sql: "UPDATE projects SET views = views + 1 WHERE id = ? AND status = 'published'", args: [c.req.param('id')] });
+  await db.execute({ sql: "UPDATE projects SET views = views + 1 WHERE project_id = ? AND status = 'published'", args: [c.req.param('id')] });
   return c.json({ ok: true });
 });
 
@@ -390,7 +390,7 @@ app.post('/api/auth/staff/login', async (c) => {
   const ok = row && typeof b.password === 'string' && (await verifyPassword(b.password, String(row.password_hash)));
   if (!ok) { recordFail(key); throw new HttpError(401, 'ชื่อผู้ใช้หรือรหัสผ่านเจ้าหน้าที่ไม่ถูกต้อง'); }
   clearFails(key);
-  setSession(c, 'staff', String(row.id));
+  setSession(c, 'staff', String(row.staff_id));
   return c.json({ ok: true, staff: toStaff(row) });
 });
 app.post('/api/auth/staff/logout', (c) => { deleteCookie(c, COOKIE.staff, { path: '/' }); return c.json({ ok: true }); });
@@ -404,7 +404,7 @@ async function requireScannerStaff(c: Context): Promise<Row> {
 
 app.get('/api/admin/scanned-documents', async (c) => {
   await requireScannerStaff(c);
-  const result = await db.execute('SELECT id, name, page_count, size, created_by, created_at FROM scanned_documents ORDER BY created_at DESC, id DESC');
+  const result = await db.execute('SELECT scanned_document_id, name, page_count, size, created_by, created_at FROM scanned_documents ORDER BY created_at DESC, scanned_document_id DESC');
   return c.json({ documents: result.rows.map(toScannedDocument) });
 });
 
@@ -425,10 +425,10 @@ app.post('/api/admin/scanned-documents', async (c) => {
   }
   const document = {
     id: randomUUID(), name, pageCount, size: pdf.size,
-    createdBy: String(staff.id), createdAt: new Date().toISOString(),
+    createdBy: String(staff.staff_id), createdAt: new Date().toISOString(),
   };
   await db.execute({
-    sql: 'INSERT INTO scanned_documents (id, name, page_count, size, pdf, created_by, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
+    sql: 'INSERT INTO scanned_documents (scanned_document_id, name, page_count, size, pdf, created_by, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
     args: [document.id, document.name, document.pageCount, document.size, bytes, document.createdBy, document.createdAt],
   });
   return c.json({ document }, 201);
@@ -436,7 +436,7 @@ app.post('/api/admin/scanned-documents', async (c) => {
 
 app.get('/api/admin/scanned-documents/:id/file', async (c) => {
   await requireScannerStaff(c);
-  const row = (await db.execute({ sql: 'SELECT name, size, pdf FROM scanned_documents WHERE id = ?', args: [c.req.param('id')] })).rows[0];
+  const row = (await db.execute({ sql: 'SELECT name, size, pdf FROM scanned_documents WHERE scanned_document_id = ?', args: [c.req.param('id')] })).rows[0];
   if (!row) throw new HttpError(404, 'ไม่พบเอกสารที่บันทึกไว้');
   const filename = encodeURIComponent(String(row.name) + '.pdf').replace(/['()*]/g, char => '%' + char.charCodeAt(0).toString(16).toUpperCase());
   return c.body(row.pdf as ArrayBuffer, 200, {
@@ -469,11 +469,11 @@ app.put('/api/admin/projects', async (c) => {
   ];
   const now = today();
   await db.execute({
-    sql: `INSERT INTO projects (id, project_code, title, subtitle, type, category_id, department_name, level, academic_year, status, featured,
+    sql: `INSERT INTO projects (project_id, project_code, title, subtitle, type, category_id, department_name, level, academic_year, status, featured,
             cover_image, gallery, abstract, background, objectives, methodology, benefits, author_ids, advisor, technologies, attachments,
             views, stars_count, review_notes, created_at, updated_at)
           VALUES (${f.map(() => '?').join(',')}, 1, 0, '[]', ?, ?)
-          ON CONFLICT(id) DO UPDATE SET project_code=excluded.project_code, title=excluded.title, subtitle=excluded.subtitle, type=excluded.type,
+          ON CONFLICT(project_id) DO UPDATE SET project_code=excluded.project_code, title=excluded.title, subtitle=excluded.subtitle, type=excluded.type,
             category_id=excluded.category_id, department_name=excluded.department_name, level=excluded.level, academic_year=excluded.academic_year,
             status=excluded.status, featured=excluded.featured, cover_image=excluded.cover_image, gallery=excluded.gallery, abstract=excluded.abstract,
             background=excluded.background, objectives=excluded.objectives, methodology=excluded.methodology, benefits=excluded.benefits,
@@ -481,13 +481,13 @@ app.put('/api/admin/projects', async (c) => {
             updated_at=excluded.updated_at`,
     args: [...f, now, now] as (string | number)[],
   });
-  const row = (await db.execute({ sql: 'SELECT * FROM projects WHERE id = ?', args: [id] })).rows[0];
+  const row = (await db.execute({ sql: 'SELECT * FROM projects WHERE project_id = ?', args: [id] })).rows[0];
   return c.json({ ok: true, project: toProject(row) });
 });
 
 app.delete('/api/admin/projects/:id', async (c) => {
   await requireStaff(c, ADMIN_ROLES);
-  await db.execute({ sql: 'DELETE FROM projects WHERE id = ?', args: [c.req.param('id')] });
+  await db.execute({ sql: 'DELETE FROM projects WHERE project_id = ?', args: [c.req.param('id')] });
   return c.json({ ok: true });
 });
 
@@ -499,7 +499,7 @@ app.post('/api/admin/projects/:id/status', async (c) => {
   if ((status === 'published' || status === 'revision') && !REVIEW_ROLES.includes(String(staff.role)))
     throw new HttpError(403, 'การอนุมัติเผยแพร่ต้องดำเนินการโดยผู้ดูแลระบบหรือคณะกรรมการตรวจสอบ');
   const id = c.req.param('id');
-  const cur = (await db.execute({ sql: 'SELECT review_notes FROM projects WHERE id = ?', args: [id] })).rows[0];
+  const cur = (await db.execute({ sql: 'SELECT review_notes FROM projects WHERE project_id = ?', args: [id] })).rows[0];
   if (!cur) throw new HttpError(404, 'ไม่พบโครงงาน');
 
   let notes = JSON.parse(String(cur.review_notes)) as unknown[];
@@ -511,8 +511,8 @@ app.post('/api/admin/projects/:id/status', async (c) => {
       action: status === 'published' ? 'approved' : status === 'revision' ? 'revision' : 'submitted', note, createdAt: today(),
     }, ...notes];
   }
-  await db.execute({ sql: 'UPDATE projects SET status=?, review_notes=?, updated_at=? WHERE id=?', args: [status, j(notes), today(), id] });
-  const row = (await db.execute({ sql: 'SELECT * FROM projects WHERE id = ?', args: [id] })).rows[0];
+  await db.execute({ sql: 'UPDATE projects SET status=?, review_notes=?, updated_at=? WHERE project_id = ?', args: [status, j(notes), today(), id] });
+  const row = (await db.execute({ sql: 'SELECT * FROM projects WHERE project_id = ?', args: [id] })).rows[0];
   return c.json({ ok: true, project: toProject(row) });
 });
 
@@ -524,14 +524,14 @@ app.put('/api/admin/authors', async (c) => {
   if (!name || !code) throw new HttpError(400, 'กรุณากรอกรหัสนักศึกษาและชื่อผู้จัดทำ');
   const id = s(b.id, 100) || `author-${randomUUID().slice(0, 8)}`;
   await db.execute({
-    sql: `INSERT INTO authors (id, student_code, name, level, classroom, department, bio, avatar_url, skills, contacts, joined_at, followers_count)
+    sql: `INSERT INTO authors (author_id, student_code, name, level, classroom, department, bio, avatar_url, skills, contacts, joined_at, followers_count)
           VALUES (?,?,?,?,?,?,?,?,?,?,?,0)
-          ON CONFLICT(id) DO UPDATE SET student_code=excluded.student_code, name=excluded.name, level=excluded.level, classroom=excluded.classroom,
+          ON CONFLICT(author_id) DO UPDATE SET student_code=excluded.student_code, name=excluded.name, level=excluded.level, classroom=excluded.classroom,
             department=excluded.department, bio=excluded.bio, avatar_url=excluded.avatar_url, skills=excluded.skills, contacts=excluded.contacts`,
     args: [id, code, name, level(b.level), s(b.classroom, 50), s(b.department, 300), s(b.bio, 2000),
       typeof b.avatarUrl === 'string' && b.avatarUrl ? b.avatarUrl : null, j(strArr(b.skills)), j(contacts(b.contacts)), today()],
   });
-  const row = (await db.execute({ sql: 'SELECT * FROM authors WHERE id = ?', args: [id] })).rows[0];
+  const row = (await db.execute({ sql: 'SELECT * FROM authors WHERE author_id = ?', args: [id] })).rows[0];
   return c.json({ ok: true, author: toAuthor(row, true) });
 });
 
@@ -543,8 +543,8 @@ app.put('/api/admin/categories', async (c) => {
   if (!name) throw new HttpError(400, 'กรุณากรอกชื่อหมวดหมู่');
   const id = s(b.id, 100) || `cat-${randomUUID().slice(0, 8)}`;
   await db.execute({
-    sql: `INSERT INTO categories (id, name, slug, description, icon_name, color, sort_order) VALUES (?,?,?,?,?,?,?)
-          ON CONFLICT(id) DO UPDATE SET name=excluded.name, slug=excluded.slug, description=excluded.description,
+    sql: `INSERT INTO categories (category_id, name, slug, description, icon_name, color, sort_order) VALUES (?,?,?,?,?,?,?)
+          ON CONFLICT(category_id) DO UPDATE SET name=excluded.name, slug=excluded.slug, description=excluded.description,
             icon_name=excluded.icon_name, color=excluded.color, sort_order=excluded.sort_order`,
     args: [id, name, s(b.slug, 200), s(b.description, 1000), s(b.iconName, 100), s(b.color, 100), Number(b.order) || 0],
   });
@@ -552,20 +552,20 @@ app.put('/api/admin/categories', async (c) => {
 });
 app.delete('/api/admin/categories/:id', async (c) => {
   await requireStaff(c, ADMIN_ROLES);
-  await db.execute({ sql: 'DELETE FROM categories WHERE id = ?', args: [c.req.param('id')] });
+  await db.execute({ sql: 'DELETE FROM categories WHERE category_id = ?', args: [c.req.param('id')] });
   return c.json({ ok: true, ...(await loadTaxonomy()) });
 });
 app.post('/api/admin/categories/:id/move', async (c) => {
   await requireStaff(c, ADMIN_ROLES);
   const dir = s((await body(c)).direction, 4);
   if (dir !== 'up' && dir !== 'down') throw new HttpError(400, 'ทิศทางไม่ถูกต้อง');
-  const all = (await db.execute('SELECT id, sort_order FROM categories ORDER BY sort_order, name')).rows;
-  const i = all.findIndex((r) => String(r.id) === c.req.param('id'));
+  const all = (await db.execute('SELECT category_id, sort_order FROM categories ORDER BY sort_order, name')).rows;
+  const i = all.findIndex((r) => String(r.category_id) === c.req.param('id'));
   const k = dir === 'up' ? i - 1 : i + 1;
   if (i !== -1 && k >= 0 && k < all.length) {
     await db.batch([
-      { sql: 'UPDATE categories SET sort_order=? WHERE id=?', args: [Number(all[k].sort_order), String(all[i].id)] },
-      { sql: 'UPDATE categories SET sort_order=? WHERE id=?', args: [Number(all[i].sort_order), String(all[k].id)] },
+      { sql: 'UPDATE categories SET sort_order=? WHERE category_id=?', args: [Number(all[k].sort_order), String(all[i].category_id)] },
+      { sql: 'UPDATE categories SET sort_order=? WHERE category_id=?', args: [Number(all[i].sort_order), String(all[k].category_id)] },
     ], 'write');
   }
   return c.json({ ok: true, ...(await loadTaxonomy()) });
@@ -578,15 +578,15 @@ app.put('/api/admin/departments', async (c) => {
   if (!name) throw new HttpError(400, 'กรุณากรอกชื่อแผนกวิชา');
   const id = s(b.id, 100) || `dept-${randomUUID().slice(0, 8)}`;
   await db.execute({
-    sql: `INSERT INTO departments (id, code, name, sort_order) VALUES (?,?,?,?)
-          ON CONFLICT(id) DO UPDATE SET code=excluded.code, name=excluded.name, sort_order=excluded.sort_order`,
+    sql: `INSERT INTO departments (department_id, code, name, sort_order) VALUES (?,?,?,?)
+          ON CONFLICT(department_id) DO UPDATE SET code=excluded.code, name=excluded.name, sort_order=excluded.sort_order`,
     args: [id, s(b.code, 50), name, Number(b.order) || 0],
   });
   return c.json({ ok: true, ...(await loadTaxonomy()) });
 });
 app.delete('/api/admin/departments/:id', async (c) => {
   await requireStaff(c, ADMIN_ROLES);
-  await db.execute({ sql: 'DELETE FROM departments WHERE id = ?', args: [c.req.param('id')] });
+  await db.execute({ sql: 'DELETE FROM departments WHERE department_id = ?', args: [c.req.param('id')] });
   return c.json({ ok: true, ...(await loadTaxonomy()) });
 });
 

@@ -30,7 +30,7 @@ const issued: string[] = [];
 for (const u of d.students ?? []) {
   const pw = u.password || randomBytes(6).toString('base64url');
   if (!u.password) issued.push(`${u.studentCode}: ${pw}`);
-  s.push({ sql: 'INSERT OR REPLACE INTO students (id,student_code,password_hash,name,level,classroom,department,bio,avatar_url,contacts,linked_author_id,joined_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)', args: [u.id, u.studentCode, await hashPassword(pw), u.name, u.level, u.classroom, u.department, u.bio, u.avatarUrl ?? null, j(u.contacts), u.linkedAuthorId ?? null, u.joinedAt] });
+  s.push({ sql: 'INSERT OR REPLACE INTO students (student_id,student_code,password_hash,name,level,classroom,department,bio,avatar_url,contacts,linked_author_id,joined_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)', args: [u.id, u.studentCode, await hashPassword(pw), u.name, u.level, u.classroom, u.department, u.bio, u.avatarUrl ?? null, j(u.contacts), u.linkedAuthorId ?? null, u.joinedAt] });
   for (const pid of u.starredProjectIds ?? []) s.push({ sql: 'INSERT OR IGNORE INTO student_stars (student_id,project_id) VALUES (?,?)', args: [u.id, pid] });
   for (const aid of u.followedAuthorIds ?? []) s.push({ sql: 'INSERT OR IGNORE INTO student_follows (student_id,author_id) VALUES (?,?)', args: [u.id, aid] });
 }
