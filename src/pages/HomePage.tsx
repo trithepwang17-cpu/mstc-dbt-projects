@@ -47,7 +47,7 @@ export const HomePage: React.FC = () => {
   );
 
   const featuredProjects = useMemo(
-    () => publishedProjects.filter((p) => p.featured),
+    () => publishedProjects.filter((p) => p.featured).slice(0, 15),
     [publishedProjects]
   );
 
@@ -123,7 +123,7 @@ export const HomePage: React.FC = () => {
   ];
 
   return (
-    <div className="space-y-9 sm:space-y-14">
+    <div className="space-y-8 sm:space-y-12">
       {/* Hero Banner + Primary Search */}
       <section className="relative overflow-hidden bg-gradient-to-br from-[#0a1d37] via-[#0f294a] to-[#134e4a] text-white">
         <div
@@ -133,16 +133,16 @@ export const HomePage: React.FC = () => {
               'radial-gradient(circle at 20% 20%, #38bdf8 0%, transparent 40%), radial-gradient(circle at 80% 70%, #2dd4bf 0%, transparent 42%)',
           }}
         />
-        <div className="relative w-full px-3 sm:px-6 lg:px-10 xl:px-14 pt-8 pb-14 sm:pt-16 sm:pb-24">
+        <div className="relative w-full px-4 sm:px-6 lg:px-10 xl:px-14 pt-8 pb-12 sm:pt-16 sm:pb-24">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-10 items-center">
             {/* Left Column: Headline + Value Proposition List + Search */}
-            <div className="lg:col-span-6">
-              <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 backdrop-blur-xs px-3.5 py-1 text-xs sm:text-sm font-medium text-sky-200 mb-5">
-                <Award className="h-4 w-4 text-amber-300" />
+            <div className="lg:col-span-6 min-w-0">
+              <div className="inline-flex max-w-full items-center gap-2 rounded-full border border-white/20 bg-white/10 backdrop-blur-xs px-4 py-1.5 text-[13px] font-medium text-sky-200 mb-6">
+                <Award className="h-4 w-4 text-amber-300 shrink-0" />
                 <span className="min-w-0 truncate">คลังปัญญาดิจิทัล · สาขาเทคโนโลยีธุรกิจดิจิทัล วิทยาลัยเทคนิคแม่สอด</span>
               </div>
 
-              <h1 className="text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight">
+              <h1 className="text-[34px] sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight">
                 คลังค้นหาฐานข้อมูลโครงงานและ
                 <span className="block text-sky-300 mt-1">นวัตกรรมนักศึกษา DBT</span>
               </h1>

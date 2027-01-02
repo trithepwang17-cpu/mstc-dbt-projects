@@ -127,10 +127,11 @@ app.get('/api/bootstrap', async (c) => {
   const student = studentRow ? await studentView(studentRow) : null;
   const isStaff = !!staffRow;
 
-  const [projects, authors, tax] = await Promise.all([
+  const [projects, authors, tax, staffList] = await Promise.all([
     db.execute(isStaff ? 'SELECT * FROM projects ORDER BY created_at DESC, rowid DESC' : "SELECT * FROM projects WHERE status = 'published' ORDER BY created_at DESC, rowid DESC"),
     db.execute('SELECT * FROM authors ORDER BY rowid'),
     loadTaxonomy(),
+    isStaff ? db.execute('SELECT name FROM staff ORDER BY id') : Promise.resolve({ rows: [] }),
   ]);
 
   // ช่องทางติดต่อผู้จัดทำ: เห็นได้เฉพาะเจ้าหน้าที่ / ผู้ที่ติดตามแล้ว / เจ้าของโปรไฟล์ตัวเอง
@@ -142,6 +143,7 @@ app.get('/api/bootstrap', async (c) => {
     ...tax,
     currentStudent: student,
     currentStaff: staffRow ? toStaff(staffRow) : null,
+    staffNames: staffList.rows.map((r) => String(r.name)).filter(Boolean),
   });
 });
 

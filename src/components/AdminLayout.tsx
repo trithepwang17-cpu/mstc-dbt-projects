@@ -26,6 +26,7 @@ export const AdminLayout: React.FC = () => {
   const { isDark, toggleTheme } = useTheme();
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [fabOpen, setFabOpen] = useState(false);
 
   if (!currentStaff) {
     return <Navigate to="/staff/login" replace />;
@@ -182,6 +183,41 @@ export const AdminLayout: React.FC = () => {
         <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
           <AnimatedOutlet />
         </main>
+
+        {/* Mobile Floating Action Button */}
+        <div className="fixed bottom-5 right-5 z-50 flex flex-col items-center gap-2 lg:hidden">
+          {fabOpen && (
+            <>
+              {[
+                { to: '/admin/scanner', label: 'สแกนเอกสาร', icon: Camera },
+                { to: '/admin/projects/new', label: 'เพิ่มโครงงานใหม่', icon: PlusCircle },
+                { to: '/admin/projects', label: 'จัดการโครงงาน', icon: FolderKanban },
+                { to: '/admin', label: 'แดชบอร์ดภาพรวม', icon: LayoutDashboard },
+                { to: '/', label: 'หน้าเว็บไซต์สาธารณะ', icon: ExternalLink },
+              ].map(({ to, label, icon: Icon }) => (
+                <Link
+                  key={to}
+                  to={to}
+                  onClick={() => setFabOpen(false)}
+                  aria-label={label}
+                  title={label}
+                  className="flex h-10 w-10 items-center justify-center rounded-full bg-white dark:bg-slate-800 text-blue-700 dark:text-sky-300 shadow-md border border-slate-200 dark:border-slate-700"
+                >
+                  <Icon className="h-5 w-5" />
+                </Link>
+              ))}
+            </>
+          )}
+          <button
+            type="button"
+            aria-label={fabOpen ? 'ปิดเมนูด่วน' : 'เปิดเมนูด่วน'}
+            aria-expanded={fabOpen}
+            onClick={() => setFabOpen((v) => !v)}
+            className="flex h-14 w-14 items-center justify-center rounded-full bg-blue-700 hover:bg-blue-800 text-white shadow-lg cursor-pointer transition-colors"
+          >
+            {fabOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+          </button>
+        </div>
       </div>
     </div>
   );

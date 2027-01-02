@@ -51,22 +51,22 @@ export const AdminDashboardPage: React.FC = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900">แดชบอร์ดภาพรวมระบบ</h1>
-          <p className="text-sm text-slate-600 mt-1">
+          <h1 className="text-[34px] sm:text-4xl font-extrabold text-slate-900 leading-tight">แดชบอร์ดภาพรวมระบบ</h1>
+          <p className="text-[15px] text-slate-600 mt-1">
             สวัสดี {currentStaff?.name} · สรุปสถานะคลังโครงงานสาขาเทคโนโลยีธุรกิจดิจิทัล
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
           <Link
             to="/admin/review"
-            className="inline-flex items-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-sm font-bold text-amber-800 hover:bg-amber-100 transition-colors"
+            className="min-h-11 inline-flex items-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-[15px] font-bold text-amber-800 hover:bg-amber-100 transition-colors"
           >
             <Clock className="h-4 w-4" />
             ตรวจทานรออนุมัติ ({stats.pending})
           </Link>
           <Link
             to="/admin/projects/new"
-            className="inline-flex items-center gap-2 rounded-xl bg-blue-700 hover:bg-blue-800 px-4 py-2.5 text-sm font-bold text-white shadow-xs transition-colors"
+            className="min-h-11 inline-flex items-center gap-2 rounded-xl bg-blue-700 hover:bg-blue-800 px-4 py-2.5 text-[15px] font-bold text-white shadow-xs transition-colors"
           >
             <PlusCircle className="h-4 w-4" />
             เพิ่มโครงงานใหม่
@@ -75,8 +75,8 @@ export const AdminDashboardPage: React.FC = () => {
       </div>
 
       {/* Status Summary Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs">
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
+        <div className="aspect-square sm:aspect-auto flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-2xs">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase text-slate-500">โครงงานทั้งหมด</span>
             <FolderKanban className="h-5 w-5 text-blue-600" />
@@ -87,7 +87,7 @@ export const AdminDashboardPage: React.FC = () => {
           </p>
         </div>
 
-        <div className="rounded-2xl border border-emerald-200 bg-emerald-50/40 p-5 shadow-2xs">
+        <div className="aspect-square sm:aspect-auto flex flex-col justify-between rounded-2xl border border-emerald-200 bg-emerald-50/40 p-4 sm:p-5 shadow-2xs">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase text-emerald-700">เผยแพร่แล้ว</span>
             <CheckCircle2 className="h-5 w-5 text-emerald-600" />
@@ -96,7 +96,7 @@ export const AdminDashboardPage: React.FC = () => {
           <p className="mt-1 text-xs text-emerald-700">แสดงบนคลังสาธารณะ</p>
         </div>
 
-        <div className="rounded-2xl border border-amber-200 bg-amber-50/50 p-5 shadow-2xs">
+        <div className="aspect-square sm:aspect-auto flex flex-col justify-between rounded-2xl border border-amber-200 bg-amber-50/50 p-4 sm:p-5 shadow-2xs">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase text-amber-800">รออนุมัติ</span>
             <Clock className="h-5 w-5 text-amber-600" />
@@ -105,7 +105,7 @@ export const AdminDashboardPage: React.FC = () => {
           <p className="mt-1 text-xs text-amber-700">รอคณะกรรมการตรวจทาน</p>
         </div>
 
-        <div className="rounded-2xl border border-rose-200 bg-rose-50/40 p-5 shadow-2xs">
+        <div className="aspect-square sm:aspect-auto flex flex-col justify-between rounded-2xl border border-rose-200 bg-rose-50/40 p-4 sm:p-5 shadow-2xs">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase text-rose-700">ส่งกลับแก้ไข / ร่าง</span>
             <AlertCircle className="h-5 w-5 text-rose-600" />

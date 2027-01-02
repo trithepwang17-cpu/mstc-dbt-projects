@@ -55,9 +55,9 @@ export const AuthorProfilePage: React.FC = () => {
       </Link>
 
       {/* Author Header Card */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-2xs">
+      <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-8 shadow-2xs">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
             <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-full border-4 border-sky-100 bg-gradient-to-br from-[#0f294a] to-teal-600 text-2xl font-extrabold text-white shadow-md overflow-hidden">
               {author.avatarUrl ? (
                 <img src={author.avatarUrl} alt={author.name} className="h-full w-full object-cover" />
@@ -66,27 +66,27 @@ export const AuthorProfilePage: React.FC = () => {
               )}
             </div>
 
-            <div className="space-y-1.5">
+            <div className="space-y-2">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900">{author.name}</h1>
-                <span className="rounded-full bg-blue-50 border border-blue-200 px-3 py-0.5 text-xs font-bold text-blue-700">
+                <h1 className="text-[34px] sm:text-4xl font-extrabold text-slate-900 leading-tight">{author.name}</h1>
+                <span className="rounded-full bg-blue-50 border border-blue-200 px-3 py-1 text-[13px] font-bold text-blue-700">
                   {author.classroom}
                 </span>
               </div>
-              <p className="text-sm font-medium text-slate-600 flex items-center gap-1.5">
+              <p className="text-[15px] font-medium text-slate-600 flex items-center gap-2">
                 <GraduationCap className="h-4 w-4 text-teal-600" />
                 {author.department} · วิทยาลัยเทคนิคแม่สอด
               </p>
-              <div className="flex flex-wrap items-center gap-4 text-xs text-slate-500 pt-1">
-                <span className="inline-flex items-center gap-1">
+              <div className="flex flex-wrap items-center gap-4 text-[13px] text-slate-500 pt-1">
+                <span className="inline-flex items-center gap-1.5">
                   <Users className="h-4 w-4 text-blue-600" />
                   ผู้ติดตาม {author.followersCount} คน
                 </span>
-                <span className="inline-flex items-center gap-1">
+                <span className="inline-flex items-center gap-1.5">
                   <FolderKanban className="h-4 w-4 text-teal-600" />
                   ผลงานเผยแพร่ {authorProjects.length} ชิ้น
                 </span>
-                <span className="inline-flex items-center gap-1">
+                <span className="inline-flex items-center gap-1.5">
                   <Calendar className="h-4 w-4 text-slate-400" />
                   เข้าร่วมเมื่อ {formatThaiDate(author.joinedAt)}
                 </span>
@@ -97,7 +97,7 @@ export const AuthorProfilePage: React.FC = () => {
           <button
             type="button"
             onClick={() => handleFollowAuthor(author.id, author.name)}
-            className={`inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold shadow-xs transition-colors cursor-pointer shrink-0 ${
+            className={`min-h-11 inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-[15px] font-bold shadow-xs transition-colors cursor-pointer shrink-0 ${
               isFollowing
                 ? 'bg-emerald-100 text-emerald-800 border border-emerald-200 hover:bg-emerald-200'
                 : 'bg-blue-700 text-white hover:bg-blue-800'
@@ -111,16 +111,16 @@ export const AuthorProfilePage: React.FC = () => {
         <div className="mt-6 grid grid-cols-1 lg:grid-cols-3 gap-6 pt-6 border-t border-slate-100">
           <div className="lg:col-span-2 space-y-4">
             <div>
-              <h2 className="text-sm font-bold text-slate-900 mb-1.5">ประวัติย่อและความสนใจ</h2>
-              <p className="text-sm text-slate-700 leading-relaxed">{author.bio}</p>
+              <h2 className="text-[17px] font-semibold text-slate-900 mb-2">ประวัติย่อและความสนใจ</h2>
+              <p className="text-[15px] text-slate-700 leading-relaxed">{author.bio}</p>
             </div>
             <div>
-              <h2 className="text-sm font-bold text-slate-900 mb-2">ทักษะและความเชี่ยวชาญ</h2>
+              <h2 className="text-[17px] font-semibold text-slate-900 mb-2">ทักษะและความเชี่ยวชาญ</h2>
               <div className="flex flex-wrap gap-2">
                 {author.skills.map((skill) => (
                   <span
                     key={skill}
-                    className="rounded-lg bg-sky-50 border border-sky-200 px-3 py-1 text-xs font-semibold text-sky-800"
+                    className="rounded-lg bg-sky-50 border border-sky-200 px-3 py-1 text-[13px] font-semibold text-sky-800"
                   >
                     {skill}
                   </span>
@@ -129,8 +129,8 @@ export const AuthorProfilePage: React.FC = () => {
             </div>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-3">
-            <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 space-y-4">
+            <h2 className="text-[17px] font-semibold text-slate-900 flex items-center gap-2">
               <MessageCircle className="h-4 w-4 text-blue-600" />
               ช่องทางติดต่อผู้จัดทำ
             </h2>

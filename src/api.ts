@@ -11,6 +11,7 @@ export interface Bootstrap {
   projectTypes: string[];
   currentStudent: PublicStudent | null;
   currentStaff: PublicStaff | null;
+  staffNames?: string[];
 }
 export interface Taxonomy {
   categories: Category[];

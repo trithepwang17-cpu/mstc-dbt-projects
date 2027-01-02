@@ -32,14 +32,14 @@ export const ManageProjectsPage: React.FC = () => {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-extrabold text-slate-900">จัดการโครงงานทั้งหมด</h1>
-          <p className="text-sm text-slate-600 mt-0.5">
+          <h1 className="text-[34px] sm:text-4xl font-extrabold text-slate-900 leading-tight">จัดการโครงงานทั้งหมด</h1>
+          <p className="text-[15px] text-slate-600 mt-1">
             ค้นหา แก้ไข เปลี่ยนสถานะ หรือลบรายการโครงงานในระบบ ({projects.length} รายการ)
           </p>
         </div>
         <Link
           to="/admin/projects/new"
-          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-blue-700 hover:bg-blue-800 px-4 py-2.5 text-sm font-bold text-white shadow-xs w-full sm:w-auto sm:self-start"
+          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-blue-700 hover:bg-blue-800 px-4 py-2.5 text-[15px] font-bold text-white shadow-xs w-full sm:w-auto sm:self-start"
         >
           <PlusCircle className="h-4 w-4" />
           เพิ่มโครงงานใหม่
@@ -47,7 +47,7 @@ export const ManageProjectsPage: React.FC = () => {
       </div>
 
       {/* Filter Bar */}
-      <div className="flex flex-col md:flex-row gap-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 sm:p-4 shadow-2xs">
+      <div className="flex flex-col md:flex-row gap-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-2xs">
         <div className="relative flex-1">
           <Search className="h-4 w-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
@@ -58,7 +58,7 @@ export const ManageProjectsPage: React.FC = () => {
             className="w-full min-h-11 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 pl-10 pr-4 py-2 text-sm focus:border-blue-600 focus:ring-2 focus:ring-blue-100 dark:focus:ring-blue-900/40 outline-hidden"
           />
         </div>
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-nowrap overflow-x-auto no-scrollbar gap-1.5 pb-0.5 md:flex-wrap md:overflow-visible">
           {(
             [
               { key: 'all', label: 'ทั้งหมด' },
@@ -72,7 +72,7 @@ export const ManageProjectsPage: React.FC = () => {
               key={item.key}
               type="button"
               onClick={() => setStatusFilter(item.key)}
-              className={`min-h-10 rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors cursor-pointer ${
+              className={`min-h-10 shrink-0 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors cursor-pointer ${
                 statusFilter === item.key
                   ? 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900'
                   : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'

@@ -293,7 +293,7 @@ export const MyProfilePage: React.FC = () => {
           <button
             type="button"
             onClick={logoutStudent}
-            className="w-full min-h-11 inline-flex items-center justify-center gap-2 rounded-xl border border-rose-200 dark:border-rose-800 bg-rose-50/70 dark:bg-rose-950/40 py-2.5 text-sm font-semibold text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-950/70 transition-colors cursor-pointer"
+            className="hidden lg:inline-flex w-full min-h-11 items-center justify-center gap-2 rounded-xl border border-rose-200 dark:border-rose-800 bg-rose-50/70 dark:bg-rose-950/40 py-2.5 text-sm font-semibold text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-950/70 transition-colors cursor-pointer"
           >
             <LogOut className="h-4 w-4" />
             ออกจากระบบ

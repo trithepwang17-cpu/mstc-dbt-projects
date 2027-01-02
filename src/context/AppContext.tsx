@@ -30,6 +30,7 @@ interface AppContextValue {
   projectTypes: string[];
   currentStudent: PublicStudent | null;
   currentStaff: PublicStaff | null;
+  staffNames: string[];
 
   // Modals & notifications
   authModalOpen: boolean;
@@ -81,6 +82,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [projectTypes, setProjectTypes] = useState<string[]>([]);
   const [currentStudent, setCurrentStudent] = useState<PublicStudent | null>(null);
   const [currentStaff, setCurrentStaff] = useState<PublicStaff | null>(null);
+  const [staffNames, setStaffNames] = useState<string[]>([]);
 
   const [loadState, setLoadState] = useState<'loading' | 'ready' | 'error'>('loading');
   const [authModalOpen, setAuthModalOpen] = useState(false);
@@ -120,6 +122,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setProjectTypes(d.projectTypes);
     setCurrentStudent(d.currentStudent);
     setCurrentStaff(d.currentStaff);
+    setStaffNames(d.staffNames ?? []);
   }, []);
 
   const initialLoad = useCallback(() => {
@@ -480,7 +483,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const value = useMemo<AppContextValue>(
     () => ({
-      projects, authors, categories, departments, projectTypes, currentStudent, currentStaff,
+      projects, authors, categories, departments, projectTypes, currentStudent, currentStaff, staffNames,
       authModalOpen, pendingAction, openAuthModal, closeAuthModal,
       toasts, showToast, dismissToast,
       loginStudent, registerStudent, logoutStudent, updateStudentProfile, changeStudentPassword,
@@ -491,7 +494,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [
-      projects, authors, categories, departments, projectTypes, currentStudent, currentStaff,
+      projects, authors, categories, departments, projectTypes, currentStudent, currentStaff, staffNames,
       authModalOpen, pendingAction, toasts,
       loginStudent, registerStudent, logoutStudent, updateStudentProfile, changeStudentPassword,
       handleStarProject, handleFollowAuthor, handleDownloadAttachment,

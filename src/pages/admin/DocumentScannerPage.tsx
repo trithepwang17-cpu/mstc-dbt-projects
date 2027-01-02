@@ -420,15 +420,14 @@ export const DocumentScannerPage: React.FC = () => {
       setError(err instanceof Error ? err.message : 'ดาวน์โหลดเอกสารไม่สำเร็จ กรุณาลองอีกครั้ง');
     } finally { setDownloadingId(null); }
   };
-  const inputClass = 'rounded-xl bg-blue-700 px-4 py-3 text-sm font-bold text-white cursor-pointer inline-flex items-center gap-2 disabled:cursor-not-allowed disabled:opacity-50';
-  return <section className="mx-auto max-w-5xl space-y-5 p-4 md:p-8">
-    <h1 className="text-2xl font-bold">สแกนเอกสาร</h1>
-    <p className="text-sm text-slate-600 dark:text-slate-300">ถ่ายภาพหรือเลือกรูป จัดหน้า แล้วดาวน์โหลดเป็น PDF หรือบันทึกไว้ในระบบเพื่อดาวน์โหลดย้อนหลัง</p>
-    <p className="text-sm text-slate-600 dark:text-slate-300">บันทึกได้ไม่เกิน 1 MB ต่อไฟล์ รูปที่ยังไม่บันทึกจะหายเมื่อออกจากหน้านี้</p>
-    <div className="flex flex-wrap gap-3">
+  const inputClass = 'min-h-11 rounded-xl bg-blue-700 px-4 py-2.5 text-[15px] font-bold text-white cursor-pointer inline-flex items-center gap-2 disabled:cursor-not-allowed disabled:opacity-50';
+  return <section className="mx-auto max-w-5xl space-y-6 p-4 md:p-8">
+    <h1 className="text-[34px] sm:text-4xl font-extrabold leading-tight">สแกนเอกสาร</h1>
+    <p className="text-[15px] text-slate-600 dark:text-slate-300">ถ่ายภาพหรือเลือกรูป จัดหน้า แล้วดาวน์โหลดเป็น PDF หรือบันทึกไว้ในระบบเพื่อดาวน์โหลดย้อนหลัง</p>
+    <p className="text-[13px] text-slate-600 dark:text-slate-300">บันทึกได้ไม่เกิน 1 MB ต่อไฟล์ รูปที่ยังไม่บันทึกจะหายเมื่อออกจากหน้านี้</p>
+    <div className="flex flex-wrap gap-4">
       <button type="button" className={inputClass} disabled={!!busy || adding} onClick={() => { setCameraOpen(true); setError(''); }}><Camera size={18}/> เปิดกล้องสแกน</button>
       <label className={inputClass}><Images size={18}/> เลือกรูป<input hidden type="file" accept="image/*" multiple disabled={!!busy || adding} onChange={e => { void addFiles(e.target.files); e.target.value = ''; }}/></label>
-      <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-slate-300 px-4 py-3 text-sm font-bold dark:border-slate-600"><Camera size={18}/> ถ่ายภาพจากมือถือ<input hidden type="file" accept="image/*" capture="environment" disabled={!!busy || adding} onChange={e => { void addFiles(e.target.files); e.target.value = ''; }}/></label>
     </div>
     {adding && <p role="status" className="text-sm text-slate-600 dark:text-slate-300">กำลังอ่านรูปเพื่อปรับขอบเอกสาร…</p>}
     {error && <p role="alert" className="text-red-600 dark:text-red-400">{error}</p>}

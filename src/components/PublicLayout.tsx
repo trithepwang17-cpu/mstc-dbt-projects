@@ -30,7 +30,7 @@ import { useTheme } from '../context/ThemeContext';
 import { getInitials } from '../utils/helpers';
 
 export const PublicLayout: React.FC = () => {
-  const { currentStudent, currentStaff, openAuthModal, logoutStudent, categories } = useApp();
+  const { currentStudent, currentStaff, openAuthModal, logoutStudent, logoutStaff, categories } = useApp();
   const { isDark, toggleTheme } = useTheme();
   const location = useLocation();
   const navigate = useNavigate();
@@ -426,46 +426,126 @@ export const PublicLayout: React.FC = () => {
               </button>
             </div>
           </div>
-
-          {/* Mobile Menu Drawer */}
-          {mobileMenuOpen && (
-            <div className="lg:hidden border-t border-slate-200 dark:border-slate-800 py-3 space-y-3 max-h-[calc(100dvh-4.5rem)] overflow-y-auto overscroll-contain">
-              <button type="button" onClick={() => { setMobileMenuOpen(false); openAuthModal(null); }}
-                className="flex w-full min-h-11 items-center justify-center gap-2 rounded-xl bg-blue-700 px-3 py-2 text-sm font-semibold text-white">
-                <LogIn className="h-4 w-4" /> เข้าสู่ระบบ / ลงทะเบียนนักศึกษา
-              </button>
-              <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-1.5">
-                {navItems.map((item) => {
-                  const Icon = item.icon;
-                  return (
-                    <Link
-                      key={item.label}
-                      to={item.to}
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="flex min-h-11 items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-blue-50 dark:hover:bg-slate-800 hover:text-blue-700 dark:hover:text-sky-300"
-                    >
-                      <Icon className="h-4 w-4 text-blue-600 dark:text-sky-400 shrink-0" />
-                      <span className="truncate">{item.label}</span>
-                    </Link>
-                  );
-                })}
-                <Link to="/profile?tab=starred" onClick={() => setMobileMenuOpen(false)}
-                  className="flex min-h-11 items-center gap-2.5 px-3.5 text-sm font-semibold">
-                  <Star className="h-4 w-4 text-amber-500" /> รายการที่บันทึกไว้
-                </Link>
-                <Link
-                  to={currentStaff ? '/admin' : '/staff/login'}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="flex min-h-11 items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-teal-700 dark:text-teal-300 bg-teal-50/70 dark:bg-teal-950/50"
-                >
-                  <ShieldCheck className="h-4 w-4 text-teal-600 dark:text-teal-400 shrink-0" />
-                  <span className="truncate">ระบบเจ้าหน้าที่</span>
-                </Link>
-              </div>
-            </div>
-          )}
         </div>
       </header>
+
+      {/* Mobile Right Slide-in Drawer */}
+      <div
+        className={`fixed inset-0 z-[60] lg:hidden transition-opacity duration-300 ${
+          mobileMenuOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+        }`}
+        aria-hidden={!mobileMenuOpen}
+      >
+        <div
+          className="absolute inset-0 bg-slate-950/50 backdrop-blur-xs"
+          onClick={() => setMobileMenuOpen(false)}
+        />
+        <aside
+          aria-label="เมนูนำทางมือถือ"
+          className={`absolute top-0 right-0 h-full w-[min(20rem,85vw)] bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col transition-transform duration-300 ease-out ${
+            mobileMenuOpen ? 'translate-x-0' : 'translate-x-full'
+          }`}
+        >
+          <div className="flex items-center justify-between px-4 h-16 border-b border-slate-200 dark:border-slate-800 shrink-0">
+            <span className="text-sm font-extrabold text-slate-900 dark:text-white">เมนูนำทาง</span>
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(false)}
+              aria-label="ปิดเมนูนำทาง"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+            >
+              <X className="h-5 w-5" />
+            </button>
+          </div>
+
+          <div className="flex-1 overflow-y-auto overscroll-contain p-4 space-y-4">
+            {(currentStudent || currentStaff) ? (
+              <div className="rounded-xl bg-slate-50 dark:bg-slate-800/80 px-4 py-3 border border-slate-200/80 dark:border-slate-700">
+                <p className="text-[13px] font-semibold text-slate-500 dark:text-slate-400">
+                  เข้าสู่ระบบแล้ว
+                </p>
+                <p className="text-[17px] font-bold text-slate-900 dark:text-white truncate mt-0.5">
+                  {currentStaff ? currentStaff.name : currentStudent?.name}
+                </p>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  openAuthModal(null);
+                }}
+                className="flex w-full min-h-11 items-center justify-center gap-2 rounded-xl bg-blue-700 hover:bg-blue-800 px-4 py-2.5 text-[15px] font-semibold text-white cursor-pointer transition-colors"
+              >
+                <LogIn className="h-4 w-4" /> เข้าสู่ระบบ / ลงทะเบียนนักศึกษา
+              </button>
+            )}
+
+            <div className="space-y-2">
+              {navItems.slice(0, 1).map((item) => {
+                const Icon = item.icon;
+                return (
+                  <Link
+                    key={item.label}
+                    to={item.to}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="flex min-h-11 items-center gap-3 rounded-xl px-4 py-2.5 text-[15px] font-semibold text-slate-700 dark:text-slate-200 hover:bg-blue-50 dark:hover:bg-slate-800 hover:text-blue-700 dark:hover:text-sky-300 transition-colors"
+                  >
+                    <Icon className="h-4 w-4 text-blue-600 dark:text-sky-400 shrink-0" />
+                    <span className="truncate">{item.label}</span>
+                  </Link>
+                );
+              })}
+              <Link
+                to="/profile?tab=starred"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex min-h-11 items-center gap-3 rounded-xl px-4 py-2.5 text-[15px] font-semibold text-slate-700 dark:text-slate-200 hover:bg-blue-50 dark:hover:bg-slate-800 transition-colors"
+              >
+                <Star className="h-4 w-4 text-amber-500 shrink-0" />
+                <span className="truncate">รายการที่บันทึกไว้</span>
+              </Link>
+              {navItems.slice(1).map((item) => {
+                const Icon = item.icon;
+                return (
+                  <Link
+                    key={item.label}
+                    to={item.to}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="flex min-h-11 items-center gap-3 rounded-xl px-4 py-2.5 text-[15px] font-semibold text-slate-700 dark:text-slate-200 hover:bg-blue-50 dark:hover:bg-slate-800 hover:text-blue-700 dark:hover:text-sky-300 transition-colors"
+                  >
+                    <Icon className="h-4 w-4 text-blue-600 dark:text-sky-400 shrink-0" />
+                    <span className="truncate">{item.label}</span>
+                  </Link>
+                );
+              })}
+              <Link
+                to={currentStaff ? '/admin' : '/staff/login'}
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex min-h-11 items-center gap-3 rounded-xl px-4 py-2.5 text-[15px] font-semibold text-teal-700 dark:text-teal-300 bg-teal-50/70 dark:bg-teal-950/50 hover:bg-teal-100/80 dark:hover:bg-teal-950/80 transition-colors"
+              >
+                <ShieldCheck className="h-4 w-4 text-teal-600 dark:text-teal-400 shrink-0" />
+                <span className="truncate">ระบบเจ้าหน้าที่</span>
+              </Link>
+            </div>
+          </div>
+
+          {(currentStudent || currentStaff) && (
+            <div className="p-4 border-t border-slate-200 dark:border-slate-800 shrink-0">
+              <button
+                type="button"
+                onClick={async () => {
+                  setMobileMenuOpen(false);
+                  if (currentStudent) await logoutStudent();
+                  if (currentStaff) await logoutStaff();
+                }}
+                className="flex w-full min-h-11 items-center justify-center gap-2 rounded-xl bg-rose-600 hover:bg-rose-700 px-4 py-2.5 text-[15px] font-semibold text-white cursor-pointer transition-colors"
+              >
+                <LogOut className="h-4 w-4" /> ออกจากระบบ
+              </button>
+            </div>
+          )}
+        </aside>
+      </div>
 
       <div className="fixed bottom-5 right-5 z-50 flex flex-col items-center gap-2 lg:hidden">
         {fabOpen && (

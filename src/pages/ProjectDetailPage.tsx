@@ -82,9 +82,9 @@ export const ProjectDetailPage: React.FC = () => {
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8 py-5 sm:py-8 space-y-5 sm:space-y-8">
+    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 sm:space-y-8">
       {/* Breadcrumb */}
-      <nav className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+      <nav className="flex flex-wrap items-center gap-2 text-[13px] text-slate-500 dark:text-slate-400">
         <Link to="/" className="hover:text-blue-700 dark:hover:text-sky-400">หน้าหลัก</Link>
         <ChevronRight className="h-4 w-4 shrink-0" />
         <Link to="/projects" className="hover:text-blue-700 dark:hover:text-sky-400">ผลงานทั้งหมด</Link>
@@ -93,35 +93,35 @@ export const ProjectDetailPage: React.FC = () => {
       </nav>
 
       {/* Main 2-column layout */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-8 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8 items-start">
         {/* Left/Main Content (2 cols) */}
         <div className="lg:col-span-2 space-y-4 sm:space-y-6">
           {/* Header Info */}
           <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-6 shadow-2xs space-y-4">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-full bg-blue-50 border border-blue-200 px-3 py-0.5 text-xs font-mono font-bold text-blue-700">
+              <span className="rounded-full bg-blue-50 border border-blue-200 px-3 py-0.5 text-[13px] font-mono font-bold text-blue-700">
                 {project.projectCode}
               </span>
-              <span className="rounded-full bg-teal-50 border border-teal-200 px-3 py-0.5 text-xs font-semibold text-teal-700">
+              <span className="rounded-full bg-teal-50 border border-teal-200 px-3 py-0.5 text-[13px] font-semibold text-teal-700">
                 {project.type}
               </span>
               {category && (
-                <span className="rounded-full bg-slate-100 px-3 py-0.5 text-xs font-medium text-slate-700">
+                <span className="rounded-full bg-slate-100 px-3 py-0.5 text-[13px] font-medium text-slate-700">
                   {category.name}
                 </span>
               )}
               {project.status !== 'published' && (
-                <span className={`rounded-full border px-3 py-0.5 text-xs font-semibold ${statusBadge.className}`}>
+                <span className={`rounded-full border px-3 py-0.5 text-[13px] font-semibold ${statusBadge.className}`}>
                   {statusBadge.label}
                 </span>
               )}
             </div>
 
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 leading-snug">{project.title}</h1>
-            <p className="text-sm sm:text-base text-slate-600 leading-relaxed">{project.subtitle}</p>
+            <h1 className="text-[34px] sm:text-4xl font-extrabold text-slate-900 leading-tight">{project.title}</h1>
+            <p className="text-[15px] sm:text-[17px] text-slate-600 leading-relaxed">{project.subtitle}</p>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100">
-              <div className="flex flex-wrap items-center gap-4 text-xs sm:text-sm text-slate-500">
+            <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-slate-100">
+              <div className="flex flex-wrap items-center gap-4 text-[13px] text-slate-500">
                 <span className="inline-flex items-center gap-1.5">
                   <GraduationCap className="h-4 w-4 text-blue-600" />
                   {project.level} · ปีการศึกษา {project.academicYear}
@@ -136,7 +136,7 @@ export const ProjectDetailPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => handleStarProject(project.id)}
-                  className={`flex-1 sm:flex-initial min-h-11 inline-flex items-center justify-center gap-1.5 rounded-xl border px-4 py-2.5 text-xs sm:text-sm font-semibold transition-colors cursor-pointer focus:outline-hidden focus:ring-2 focus:ring-blue-400 ${
+                  className={`flex-1 sm:flex-initial min-h-11 inline-flex items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-[15px] font-semibold transition-colors cursor-pointer focus:outline-hidden focus:ring-2 focus:ring-blue-400 ${
                     isStarred
                       ? 'bg-amber-50 dark:bg-amber-950/50 border-amber-300 dark:border-amber-700 text-amber-800 dark:text-amber-300'
                       : 'bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700'

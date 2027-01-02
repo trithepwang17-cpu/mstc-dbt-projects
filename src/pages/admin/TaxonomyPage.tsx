@@ -85,8 +85,8 @@ export const TaxonomyPage: React.FC = () => {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-extrabold text-slate-900">จัดการหมวดหมู่และแผนกวิชา</h1>
-        <p className="text-sm text-slate-600 mt-0.5">
+        <h1 className="text-[34px] sm:text-4xl font-extrabold text-slate-900 leading-tight">จัดการหมวดหมู่และแผนกวิชา</h1>
+        <p className="text-[15px] text-slate-600 mt-1">
           เพิ่ม แก้ไข ลบ และจัดลำดับหมวดหมู่ผลงาน แผนกวิชา และประเภทโครงงาน
         </p>
       </div>
@@ -94,8 +94,8 @@ export const TaxonomyPage: React.FC = () => {
       {/* Categories Section */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <div className="lg:col-span-7 rounded-2xl border border-slate-200 bg-white shadow-2xs overflow-hidden">
-          <div className="px-5 py-4 border-b border-slate-200 bg-slate-50">
-            <h2 className="text-base font-bold text-slate-900">หมวดหมู่ผลงาน ({sortedCategories.length})</h2>
+          <div className="px-4 py-4 border-b border-slate-200 bg-slate-50">
+            <h2 className="text-[17px] font-semibold text-slate-900">หมวดหมู่ผลงาน ({sortedCategories.length})</h2>
           </div>
           <div className="divide-y divide-slate-100">
             {sortedCategories.map((cat, idx) => {
